@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fullstack JS Interview Prep</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1117;--surface:#181c27;--surface2:#1e2333;--border:#2a2f45;--text:#e2e8f0;--muted:#8892a4;--accent:#7c3aed;--accent2:#06b6d4;--accent3:#10b981;--warn:#f59e0b;--sw:270px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:"Inter",sans-serif;font-size:15px;line-height:1.7;display:flex;min-height:100vh}
+#sidebar{width:var(--sw);min-height:100vh;background:var(--surface);border-right:1px solid var(--border);position:fixed;top:0;left:0;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+#sh{padding:16px 18px 12px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1}
+#sh h1{font-size:13px;font-weight:700;color:var(--accent2);letter-spacing:.06em;text-transform:uppercase}
+#sh p{font-size:11px;color:var(--muted);margin-top:3px}
+#theme-btn{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:5px 10px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;font-family:"Inter",sans-serif;transition:all .2s;margin-top:10px;width:fit-content}
+#theme-btn:hover{color:var(--text);border-color:var(--accent)}
+#sidebar nav{padding:10px 0 30px}
+#sw{padding:10px 14px;border-bottom:1px solid var(--border)}
+#si{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:7px;font-size:12.5px;font-family:"Inter",sans-serif;outline:none;transition:border-color .15s}
+#si::placeholder{color:var(--muted)}
+#si:focus{border-color:var(--accent)}
+.ng{margin-bottom:2px}
+.nl{display:flex;align-items:center;gap:8px;padding:9px 18px;font-size:12px;font-weight:700;color:var(--text);cursor:pointer;transition:background .15s;user-select:none}
+.nl:hover{background:var(--surface2)}
+.nl .ic{font-size:15px;width:20px;text-align:center}
+.nl .cv{margin-left:auto;font-size:10px;color:var(--muted);transition:transform .2s}
+.nl.open .cv{transform:rotate(90deg)}
+.nl .tg{font-size:9px;font-weight:700;background:var(--accent);color:#fff;padding:1px 6px;border-radius:99px}
+.ns{display:none;padding-left:28px}
+.ns.open{display:block}
+.ns a{display:block;padding:6px 10px;font-size:12.5px;color:var(--muted);text-decoration:none;border-radius:6px;transition:all .15s;border-left:2px solid transparent}
+.ns a:hover{color:var(--text);background:var(--surface2)}
+.ns a.active{color:var(--accent2);border-left-color:var(--accent2);background:rgba(6,182,212,.07)}
+#main{margin-left:var(--sw);flex:1;max-width:920px;padding:48px 52px 100px}
+.ts{display:none}.ts.active{display:block}
+.th{display:flex;align-items:center;gap:16px;margin-bottom:36px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+.th .em{font-size:40px;line-height:1}
+.th h2{font-size:26px;font-weight:700}
+.th .sub{color:var(--muted);font-size:14px;margin-top:4px}
+.tp{margin-left:auto;font-size:11px;font-weight:700;padding:4px 12px;border-radius:99px;background:rgba(124,58,237,.15);color:var(--accent);border:1px solid rgba(124,58,237,.3);white-space:nowrap}
+.st{margin-bottom:52px;scroll-margin-top:24px}
+.st h3{font-size:20px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.st h3 .nm{background:var(--surface2);border:1px solid var(--border);color:var(--accent2);font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px}
+.st h4{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent2);margin:24px 0 10px}
+.st p{margin-bottom:14px;color:#c8d0de;max-width:72ch}
+.st ul,.st ol{padding-left:22px;margin-bottom:14px;color:#c8d0de}
+.st li{margin-bottom:6px;color:#c8d0de}
+.st strong{color:var(--text);font-weight:600}
+.st em{color:#a5b4c8;font-style:italic}
+.st a{color:var(--accent2)}
+blockquote{border-left:3px solid var(--accent);padding:10px 16px;margin:16px 0;background:rgba(124,58,237,.06);border-radius:0 8px 8px 0;color:#b8c4d4;font-style:italic}
+pre{background:#0d1020;border:1px solid var(--border);border-radius:10px;overflow-x:auto;margin:16px 0}
+.ct{display:flex;align-items:center;justify-content:space-between;padding:8px 14px 0;font-size:11px}
+.lb{background:var(--surface2);border:1px solid var(--border);padding:1px 8px;border-radius:4px;font-size:10px;color:var(--muted)}
+.cb{background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:3px 10px;border-radius:5px;font-size:11px;cursor:pointer;font-family:"Inter",sans-serif;transition:all .15s}
+.cb:hover{background:var(--border);color:var(--text)}
+.cb.copied{color:var(--accent3);border-color:var(--accent3)}
+code{font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.65;display:block;padding:12px 18px 16px;color:#cdd6f4;white-space:pre;overflow-x:auto}
+p code,li code,td code,h4 code,blockquote code{display:inline;background:var(--surface2);border:1px solid var(--border);padding:1px 6px;border-radius:4px;font-size:12.5px;color:#89dceb;white-space:normal;font-family:"JetBrains Mono",monospace}
+.tbl{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px}
+.tbl th{background:var(--surface2);padding:10px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:10px 14px;border-bottom:1px solid var(--border);color:#c8d0de;vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:rgba(255,255,255,.02)}
+ul.cl{list-style:none;padding:0;margin:14px 0}
+ul.cl li{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px;color:#c8d0de;cursor:pointer;user-select:none}
+ul.cl li:last-child{border-bottom:none}
+.chk{width:18px;height:18px;border:2px solid var(--border);border-radius:4px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;transition:all .15s}
+ul.cl li.done .chk{background:var(--accent3);border-color:var(--accent3);color:#fff}
+ul.cl li.done .cl-txt{text-decoration:line-through;color:var(--muted)}
+#pb{position:fixed;top:0;left:var(--sw);right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));transform-origin:left;z-index:200;transform:scaleX(0)}
+hr.dv{border:none;border-top:1px solid var(--border);margin:40px 0}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:999;flex-direction:column;gap:16px}
+#loading p{color:var(--muted);font-size:14px}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--accent2);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#error-msg{display:none;position:fixed;inset:0;align-items:center;justify-content:center;background:var(--bg);z-index:999;flex-direction:column;gap:16px;padding:40px;text-align:center}
+#error-msg h2{color:var(--danger);font-size:20px}
+#error-msg p{color:var(--muted);font-size:14px;max-width:520px;line-height:1.8}
+#error-msg code{display:inline;background:var(--surface2);border:1px solid var(--border);padding:2px 8px;border-radius:4px;font-size:13px;color:#89dceb;font-family:"JetBrains Mono",monospace}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+body.light{--bg:#f0f4f8;--surface:#ffffff;--surface2:#e8edf2;--border:#c8d0db;--text:#0d1117;--muted:#3d4f63;--accent:#6d28d9;--accent2:#0369a1;--accent3:#047857;--warn:#b45309}
+body.light pre{background:#1e2433}
+body.light code{color:#e2e8f0}
+body.light p code,body.light li code,body.light td code,body.light h4 code,body.light blockquote code{color:#0369a1;background:#dbeafe;border-color:#93c5fd}
+body.light .st p,.light .st li{color:#1e293b}
+body.light .st strong{color:#0d1117}
+body.light blockquote{background:rgba(109,40,217,.05);color:#3730a3}
+body.light .tbl td{color:#1e293b}
+body.light .tbl th{background:#e8edf2;color:#3d4f63}
+body.light ul.cl li{color:#1e293b}
+body.light .nl{color:#0d1117}
+body.light .nl .cv{color:#3d4f63}
+body.light .nl .tg{background:#6d28d9}
+body.light .ns a{color:#3d4f63}
+body.light .ns a:hover{color:#0d1117;background:#e8edf2}
+body.light .ns a.active{color:#6d28d9;border-left-color:#6d28d9;background:rgba(109,40,217,.08)}
+body.light #si{background:#f0f4f8;border-color:#c8d0db;color:#0d1117}
+body.light #si::placeholder{color:#6b7280}
+body.light .th .sub{color:#3d4f63}
+body.light .tp{color:#6d28d9;background:rgba(109,40,217,.1);border-color:rgba(109,40,217,.3)}
+body.light .st h4{color:#0369a1}
+body.light hr.dv{border-top-color:#c8d0db}
+body.light #theme-btn{background:#e8edf2;border-color:#c8d0db;color:#3d4f63}
+body.light #pb{background:linear-gradient(90deg,#6d28d9,#0369a1)}
+body.light .lb{background:#e8edf2;color:#3d4f63;border-color:#c8d0db}
+body.light .cb{background:#e8edf2;border-color:#c8d0db;color:#3d4f63}
+body.light .cb:hover{background:#c8d0db;color:#0d1117}
+body.light #loading{background:#f0f4f8}
+body.light #error-msg{background:#f0f4f8}
+</style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div id="loading">
+  <div class="spinner"></div>
+  <p>Loading content from interview-prep-source.md...</p>
+</div>
+
+<!-- Error overlay (shown if fetch fails) -->
+<div id="error-msg" style="display:none">
+  <h2>&#x26A0;&#xFE0F; Could not load the content file</h2>
+  <p>
+    Make sure <code>interview-prep-source.md</code> is in the <strong>same folder</strong> as this HTML file,
+    then open the HTML through a local server.<br><br>
+    Quickest way &mdash; open your terminal in that folder and run:<br><br>
+    <code>npx serve .</code><br><br>
+    then visit <code>http://localhost:3000</code> in your browser.<br><br>
+    <em>Why?</em> Browsers block local file fetches for security. A tiny local server bypasses this.
+  </p>
+</div>
+
+<aside id="sidebar" style="display:none">
+  <div id="sh">
+    <h1>&#x26A1; Interview Prep</h1>
+    <p>Fullstack JS &middot; GraphQL &middot; TypeScript &middot; Next.js</p>
+    <button id="theme-btn" onclick="toggleTheme()">
+      <span id="tb-icon">&#x1F319;</span>
+      <span id="tb-label">Dark mode</span>
+    </button>
+  </div>
+  <div id="sw"><input id="si" type="text" placeholder="Search topics..." autocomplete="off"></div>
+  <nav id="nav"></nav>
+</aside>
+<main id="main" style="display:none"></main>
+
+<script>
+var META = {
+  "1":  {icon:"\uD83D\uDFE8", pill:"Primary Skill",  sub:"Core & Advanced Concepts"},
+  "2":  {icon:"\uD83D\uDD37", pill:"Must Have",       sub:"Static Typing for JavaScript"},
+  "3":  {icon:"\uD83D\uDD17", pill:"Must Have",       sub:"Query Language for APIs"},
+  "4":  {icon:"\u25B2",        pill:"Nice to Have",    sub:"React Framework for Production"},
+  "5":  {icon:"\uD83D\uDCD6", pill:"Nice to Have",    sub:"Component Development"},
+  "6":  {icon:"\uD83E\uDDEA", pill:"Required",        sub:"Jest \u00B7 RTL \u00B7 Cypress"},
+  "7":  {icon:"\uD83C\uDFD7", pill:"Senior Level",    sub:"Scalable, Maintainable Patterns"},
+  "8":  {icon:"\uD83D\uDCCA", pill:"Senior Level",    sub:"Core Web Vitals & Performance"},
+  "9":  {icon:"\u267B",        pill:"Senior Level",    sub:"Prioritize & Refactor"},
+  "10": {icon:"\uD83C\uDFAF", pill:"Senior Level",    sub:"STAR Method & ADRs"},
+  "11": {icon:"\uD83D\uDCCB", pill:"Study This",      sub:"Questions, Checklist & Tips"}
+};
+
+// ── ESCAPE ───────────────────────────────────────────────────────
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// ── INLINE FORMATTING ────────────────────────────────────────────
+function inline(s) {
+  s = esc(s);
+  s = s.replace(/`([^`]+)`/g,"<code>$1</code>");
+  s = s.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  s = s.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g,"<a href=\"$2\" target=\"_blank\">$1</a>");
+  return s;
+}
+
+// ── BLOCK RENDERER ────────────────────────────────────────────────
+function renderBlocks(text) {
+  var out = "";
+  var lines = text.split("\n");
+  var i = 0;
+
+  while (i < lines.length) {
+    var line = lines[i];
+
+    if (line.trim() === "") { i++; continue; }
+
+    // h4
+    if (line.startsWith("#### ")) {
+      out += "<h4>" + inline(line.slice(5)) + "</h4>";
+      i++; continue;
+    }
+
+    // fenced code block
+    if (line.startsWith("```")) {
+      var lang = esc(line.slice(3).trim() || "code");
+      i++;
+      var code = [];
+      while (i < lines.length && !lines[i].startsWith("```")) { code.push(esc(lines[i])); i++; }
+      i++;
+      out += "<pre><div class=\"ct\"><span class=\"lb\">" + lang + "</span>"
+           + "<button class=\"cb\" onclick=\"copyCode(this)\">Copy</button></div>"
+           + "<code>" + code.join("\n") + "</code></pre>";
+      continue;
+    }
+
+    // blockquote
+    if (line.startsWith("> ")) {
+      var bq = [];
+      while (i < lines.length && lines[i].startsWith("> ")) { bq.push(inline(lines[i].slice(2))); i++; }
+      out += "<blockquote>" + bq.join("<br>") + "</blockquote>";
+      continue;
+    }
+
+    // table
+    if (line.startsWith("|")) {
+      var rows = [];
+      while (i < lines.length && lines[i].startsWith("|")) { rows.push(lines[i]); i++; }
+      out += "<table class=\"tbl\">";
+      var isHead = true;
+      rows.forEach(function(row) {
+        if (/^\|[-| :]+\|/.test(row)) return;
+        var cells = row.split("|").slice(1,-1).map(function(c){return c.trim();});
+        if (isHead) {
+          out += "<thead><tr>" + cells.map(function(c){return "<th>"+inline(c)+"</th>";}).join("") + "</tr></thead><tbody>";
+          isHead = false;
+        } else {
+          out += "<tr>" + cells.map(function(c){return "<td>"+inline(c)+"</td>";}).join("") + "</tr>";
+        }
+      });
+      out += "</tbody></table>";
+      continue;
+    }
+
+    // checklist - [ ] or - [x]
+    if (/^- \[[ x]\] /.test(line)) {
+      out += "<ul class=\"cl\">";
+      while (i < lines.length && /^- \[[ x]\] /.test(lines[i])) {
+        var done = lines[i][3] === "x";
+        var txt = inline(lines[i].slice(6));
+        out += "<li" + (done ? " class=\"done\"":"") + " onclick=\"toggleCheck(this)\">"
+             + "<span class=\"chk\">" + (done?"&#x2713;":"") + "</span>"
+             + "<span class=\"cl-txt\">" + txt + "</span></li>";
+        i++;
+      }
+      out += "</ul>";
+      continue;
+    }
+
+    // unordered list
+    if (line.startsWith("- ")) {
+      out += "<ul>";
+      while (i < lines.length && lines[i].startsWith("- ")) { out += "<li>" + inline(lines[i].slice(2)) + "</li>"; i++; }
+      out += "</ul>";
+      continue;
+    }
+
+    // ordered list
+    if (/^\d+\.\s/.test(line)) {
+      out += "<ol>";
+      while (i < lines.length && /^\d+\.\s/.test(lines[i])) { out += "<li>" + inline(lines[i].replace(/^\d+\.\s/,"")) + "</li>"; i++; }
+      out += "</ol>";
+      continue;
+    }
+
+    // paragraph
+    var para = [];
+    while (i < lines.length && lines[i].trim() !== ""
+      && !lines[i].startsWith("####") && !lines[i].startsWith("```")
+      && !lines[i].startsWith("> ") && !lines[i].startsWith("|")
+      && !lines[i].startsWith("- ") && !/^\d+\.\s/.test(lines[i])) {
+      para.push(inline(lines[i])); i++;
+    }
+    if (para.length) out += "<p>" + para.join(" ") + "</p>";
+    else i++;
+  }
+  return out;
+}
+
+// ── MD STRUCTURE PARSER ───────────────────────────────────────────
+function parseMD(md) {
+  var lines = md.split("\n");
+  var sections = [], curSec = null, curSub = null, buf = [];
+
+  function flushSub() {
+    if (curSub) { curSub.html = renderBlocks(buf.join("\n")); curSec.subs.push(curSub); }
+    curSub = null; buf = [];
+  }
+  function flushSec() { flushSub(); if (curSec) sections.push(curSec); curSec = null; }
+
+  lines.forEach(function(line) {
+    var m2 = line.match(/^## (\d+)\.\s+(.+)/);
+    if (m2) { flushSec(); curSec = {num:m2[1], title:m2[2].trim(), subs:[]}; return; }
+    var m3 = line.match(/^### (\d+\.\d+)\s+(.+)/);
+    if (m3 && curSec) { flushSub(); curSub = {id:"s"+m3[1].replace(".","_"), title:m3[2].trim()}; buf=[]; return; }
+    if (line.startsWith("---") || line.startsWith("# ") || /^### Position/.test(line)) return;
+    if (curSub) buf.push(line);
+  });
+  flushSec();
+  return sections;
+}
+
+// ── BUILD UI ──────────────────────────────────────────────────────
+var SECTIONS = [];
+var activeNum = "1";
+
+function buildNav() {
+  var nav = document.getElementById("nav");
+  nav.innerHTML = "";
+  SECTIONS.forEach(function(sec) {
+    var m = META[sec.num] || {icon:"&#x1F4CC;",pill:"",sub:""};
+    var links = sec.subs.map(function(s) {
+      return "<a href=\"#\" id=\"nav-"+s.id+"\" onclick=\"navClick(event,'"+s.id+"')\">"+s.title+"</a>";
+    }).join("");
+    var g = document.createElement("div");
+    g.className = "ng";
+    g.innerHTML =
+      "<div class=\"nl\" data-num=\""+sec.num+"\" onclick=\"groupClick(this)\">"
+      +"<span class=\"ic\">"+m.icon+"</span><span>"+sec.title+"</span>"
+      +"<span class=\"tg\">"+m.pill+"</span><span class=\"cv\">&#x25B6;</span></div>"
+      +"<div class=\"ns\" id=\"ns-"+sec.num+"\">"+links+"</div>";
+    nav.appendChild(g);
+  });
+}
+
+function buildMain() {
+  var main = document.getElementById("main");
+  main.innerHTML = "";
+  SECTIONS.forEach(function(sec, idx) {
+    var m = META[sec.num] || {icon:"&#x1F4CC;",pill:"",sub:""};
+    var el = document.createElement("section");
+    el.className = "ts" + (idx === 0 ? " active" : "");
+    el.id = "topic-" + sec.num;
+    var inner = "<div class=\"th\"><div class=\"em\">"+m.icon+"</div>"
+      +"<div><h2>"+sec.title+"</h2><p class=\"sub\">"+m.sub+"</p></div>"
+      +"<span class=\"tp\">"+m.pill+"</span></div>";
+    sec.subs.forEach(function(s) {
+      var num = s.id.replace("s","").replace("_",".");
+      inner += "<div class=\"st\" id=\""+s.id+"\"><h3><span class=\"nm\">"+num+"</span>"+s.title+"</h3>"+s.html+"</div><hr class=\"dv\">";
+    });
+    el.innerHTML = inner;
+    main.appendChild(el);
+  });
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────
+function showSection(num) {
+  document.querySelectorAll(".ts").forEach(function(s){s.classList.remove("active");});
+  var sec = document.getElementById("topic-"+num);
+  if (sec) sec.classList.add("active");
+  document.querySelectorAll(".nl").forEach(function(l){
+    var on = l.dataset.num === num;
+    l.classList.toggle("open", on);
+    var ns = document.getElementById("ns-"+l.dataset.num);
+    if (ns) ns.classList.toggle("open", on);
+  });
+  activeNum = num;
+  window.scrollTo(0,0);
+  setActive(null);
+}
+
+function groupClick(el) {
+  var num = el.dataset.num;
+  if (!el.classList.contains("open")) showSection(num);
+  else {
+    el.classList.toggle("open");
+    var ns = document.getElementById("ns-"+num);
+    if (ns) ns.classList.toggle("open");
+  }
+}
+
+function navClick(e, id) {
+  e.preventDefault();
+  for (var i = 0; i < SECTIONS.length; i++) {
+    for (var j = 0; j < SECTIONS[i].subs.length; j++) {
+      if (SECTIONS[i].subs[j].id === id) {
+        if (activeNum !== SECTIONS[i].num) {
+          showSection(SECTIONS[i].num);
+          setTimeout(function(x){ return function(){ goTo(x); }; }(id), 80);
+        } else { goTo(id); }
+        return;
+      }
+    }
+  }
+}
+
+function goTo(id) {
+  var el = document.getElementById(id); if (el) el.scrollIntoView({behavior:"smooth",block:"start"});
+  setActive(id);
+}
+
+function setActive(id) {
+  document.querySelectorAll(".ns a").forEach(function(a){a.classList.toggle("active", a.id==="nav-"+id);});
+}
+
+window.addEventListener("scroll", function() {
+  var r = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight);
+  document.getElementById("pb").style.transform = "scaleX(" + Math.min(r,1) + ")";
+  var last = null;
+  document.querySelectorAll(".st").forEach(function(el){ if (el.getBoundingClientRect().top < 140) last = el.id; });
+  if (last) setActive(last);
+});
+
+// ── SEARCH ────────────────────────────────────────────────────────
+document.getElementById("si").addEventListener("input", function() {
+  var q = this.value.toLowerCase();
+  document.querySelectorAll(".ng").forEach(function(g) {
+    var links = g.querySelectorAll(".ns a"), any = false;
+    links.forEach(function(a){ var s = !q || a.textContent.toLowerCase().includes(q); a.style.display = s?"":"none"; if(s) any=true; });
+    g.style.display = (!q||any) ? "" : "none";
+    if (q && any) { g.querySelector(".nl").classList.add("open"); g.querySelector(".ns").classList.add("open"); }
+  });
+});
+
+// ── COPY ──────────────────────────────────────────────────────────
+function copyCode(btn) {
+  var c = btn.closest("pre").querySelector("code"); if (!c) return;
+  navigator.clipboard.writeText(c.innerText).then(function() {
+    btn.textContent="\u2713 Copied"; btn.classList.add("copied");
+    setTimeout(function(){btn.textContent="Copy";btn.classList.remove("copied");},2000);
+  });
+}
+
+// ── CHECKLIST ─────────────────────────────────────────────────────
+function toggleCheck(li) {
+  li.classList.toggle("done");
+  var chk = li.querySelector(".chk"); if (chk) chk.innerHTML = li.classList.contains("done") ? "&#x2713;" : "";
+  try {
+    var st = li.closest(".st"), idx = Array.from(li.parentNode.children).indexOf(li);
+    localStorage.setItem("chk-"+(st?st.id:"x")+"-"+idx, li.classList.contains("done")?"1":"0");
+  } catch(e){}
+}
+
+function restoreChecks() {
+  try {
+    document.querySelectorAll("ul.cl li").forEach(function(li) {
+      var st = li.closest(".st"), idx = Array.from(li.parentNode.children).indexOf(li);
+      if (localStorage.getItem("chk-"+(st?st.id:"x")+"-"+idx) === "1") {
+        li.classList.add("done"); var chk = li.querySelector(".chk"); if(chk) chk.innerHTML="&#x2713;";
+      }
+    });
+  } catch(e){}
+}
+
+// ── THEME ─────────────────────────────────────────────────────────
+function toggleTheme() {
+  var light = document.body.classList.toggle("light");
+  document.getElementById("tb-icon").textContent = light ? "\u2600\uFE0F" : "\uD83C\uDF19";
+  document.getElementById("tb-label").textContent = light ? "Light mode" : "Dark mode";
+  try { localStorage.setItem("theme", light?"light":"dark"); } catch(e){}
+}
+(function(){
+  try {
+    if (localStorage.getItem("theme") === "light") {
+      document.body.classList.add("light");
+      window.addEventListener("DOMContentLoaded", function(){
+        document.getElementById("tb-icon").textContent="\u2600\uFE0F";
+        document.getElementById("tb-label").textContent="Light mode";
+      });
+    }
+  } catch(e){}
+})();
+
+// ── LOAD MD AND BOOT ──────────────────────────────────────────────
+// Reads interview-prep-source.md from the SAME folder as this HTML.
+// Must be served via a local server (e.g. npx serve .) — not file://
+fetch("interview-prep-source.md")
+  .then(function(res) {
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.text();
+  })
+  .then(function(md) {
+    SECTIONS = parseMD(md);
+    activeNum = SECTIONS.length ? SECTIONS[0].num : "1";
+    buildNav();
+    buildMain();
+    showSection(activeNum);
+    restoreChecks();
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("sidebar").style.display = "flex";
+    document.getElementById("main").style.display = "block";
+  })
+  .catch(function(err) {
+    console.error("Failed to load MD:", err);
+    document.getElementById("loading").style.display = "none";
+    document.getElementById("error-msg").style.display = "flex";
+  });
+</script>
+<div id="pb"></div>
+</body>
+</html>
