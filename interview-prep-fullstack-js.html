@@ -10,17 +10,38 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:"Inter",sans-serif;font-size:15px;line-height:1.7;display:flex;min-height:100vh}
-#sidebar{width:var(--sw);min-height:100vh;background:var(--surface);border-right:1px solid var(--border);position:fixed;top:0;left:0;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+#sidebar{width:var(--sw);height:100vh;background:var(--surface);border-right:1px solid var(--border);position:fixed;top:0;left:0;overflow:hidden;z-index:100;display:flex;flex-direction:column}
 #sh{padding:16px 18px 12px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:1}
 #sh h1{font-size:13px;font-weight:700;color:var(--accent2);letter-spacing:.06em;text-transform:uppercase}
 #sh p{font-size:11px;color:var(--muted);margin-top:3px}
 #theme-btn{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:5px 10px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;font-family:"Inter",sans-serif;transition:all .2s;margin-top:10px;width:fit-content}
 #theme-btn:hover{color:var(--text);border-color:var(--accent)}
-#sidebar nav{padding:10px 0 30px}
+#sidebar nav{padding:10px 0 30px;flex:1;min-height:0;overflow-y:auto}
+#dw{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:5px}
+#dw label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+#doc-sel{width:100%;background:var(--surface2);border:1px solid var(--accent);color:var(--text);padding:7px 8px;border-radius:6px;font-size:12.5px;font-weight:600;font-family:"Inter",sans-serif;outline:none}
 #sw{padding:10px 14px;border-bottom:1px solid var(--border)}
 #si{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:7px 12px;border-radius:7px;font-size:12.5px;font-family:"Inter",sans-serif;outline:none;transition:border-color .15s}
 #si::placeholder{color:var(--muted)}
 #si:focus{border-color:var(--accent)}
+#pw{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+#pw-row{display:flex;gap:6px}
+#profile-sel{flex:1;min-width:0;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:6px;font-size:11.5px;font-family:"Inter",sans-serif;outline:none}
+#profile-del{background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:6px 9px;border-radius:6px;font-size:12px;cursor:pointer}
+#profile-del:hover{color:var(--warn);border-color:var(--warn)}
+#sections-toggle{background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:7px 10px;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:"Inter",sans-serif;text-align:left;transition:all .15s}
+#sections-toggle:hover{color:var(--text);border-color:var(--accent)}
+#sections-panel{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px}
+#sp-actions{display:flex;gap:6px}
+#sp-actions button{background:var(--bg);border:1px solid var(--border);color:var(--muted);padding:3px 10px;border-radius:5px;font-size:11px;cursor:pointer;font-family:"Inter",sans-serif}
+#sp-actions button:hover{color:var(--text);border-color:var(--accent)}
+#sp-list{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.sp-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text);cursor:pointer;padding:3px 2px;user-select:none}
+.sp-item input{cursor:pointer}
+#sp-save{display:flex;gap:6px}
+#profile-name{flex:1;min-width:0;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:6px;font-size:11.5px;font-family:"Inter",sans-serif;outline:none}
+#sp-save button{background:var(--accent);border:1px solid var(--accent);color:#fff;padding:6px 12px;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;font-family:"Inter",sans-serif}
+#sp-save button:hover{opacity:.9}
 .ng{margin-bottom:2px}
 .nl{display:flex;align-items:center;gap:8px;padding:9px 18px;font-size:12px;font-weight:700;color:var(--text);cursor:pointer;transition:background .15s;user-select:none}
 .nl:hover{background:var(--surface2)}
@@ -111,6 +132,15 @@ body.light .cb{background:#e8edf2;border-color:#c8d0db;color:#3d4f63}
 body.light .cb:hover{background:#c8d0db;color:#0d1117}
 body.light #loading{background:#f0f4f8}
 body.light #error-msg{background:#f0f4f8}
+body.light #profile-sel{background:#e8edf2;border-color:#c8d0db;color:#0d1117}
+body.light #profile-del{background:#e8edf2;border-color:#c8d0db;color:#3d4f63}
+body.light #sections-toggle{background:#e8edf2;border-color:#c8d0db;color:#3d4f63}
+body.light #sections-panel{background:#e8edf2;border-color:#c8d0db}
+body.light #sp-actions button{background:#f0f4f8;border-color:#c8d0db;color:#3d4f63}
+body.light .sp-item{color:#0d1117}
+body.light #profile-name{background:#f0f4f8;border-color:#c8d0db;color:#0d1117}
+body.light #doc-sel{background:#e8edf2;color:#0d1117}
+body.light #dw label{color:#3d4f63}
 </style>
 </head>
 <body>
@@ -118,15 +148,15 @@ body.light #error-msg{background:#f0f4f8}
 <!-- Loading overlay -->
 <div id="loading">
   <div class="spinner"></div>
-  <p>Loading content from interview-prep-source.md...</p>
+  <p id="loading-msg">Loading interview prep documents&hellip;</p>
 </div>
 
 <!-- Error overlay (shown if fetch fails) -->
 <div id="error-msg" style="display:none">
-  <h2>&#x26A0;&#xFE0F; Could not load the content file</h2>
+  <h2>&#x26A0;&#xFE0F; Could not load the content</h2>
   <p>
-    Make sure <code>interview-prep-source.md</code> is in the <strong>same folder</strong> as this HTML file,
-    then open the HTML through a local server.<br><br>
+    Make sure <code>docs-manifest.json</code> and the <code>.md</code> prep files it lists are in the
+    <strong>same folder</strong> as this HTML file, then open the HTML through a local server.<br><br>
     Quickest way &mdash; open your terminal in that folder and run:<br><br>
     <code>npx serve .</code><br><br>
     then visit <code>http://localhost:3000</code> in your browser.<br><br>
@@ -137,31 +167,250 @@ body.light #error-msg{background:#f0f4f8}
 <aside id="sidebar" style="display:none">
   <div id="sh">
     <h1>&#x26A1; Interview Prep</h1>
-    <p>Fullstack JS &middot; GraphQL &middot; TypeScript &middot; Next.js</p>
+    <p id="sh-sub">Loading&hellip;</p>
     <button id="theme-btn" onclick="toggleTheme()">
       <span id="tb-icon">&#x1F319;</span>
       <span id="tb-label">Dark mode</span>
     </button>
   </div>
+  <div id="dw">
+    <label for="doc-sel">Job description</label>
+    <select id="doc-sel"></select>
+  </div>
   <div id="sw"><input id="si" type="text" placeholder="Search topics..." autocomplete="off"></div>
+  <div id="pw">
+    <div id="pw-row">
+      <select id="profile-sel"><option value="">All sections</option></select>
+      <button id="profile-del" title="Delete this profile">🗑</button>
+    </div>
+    <button id="sections-toggle" onclick="toggleSectionsPanel()">🎯 Choose sections for this job</button>
+    <div id="sections-panel" style="display:none">
+      <div id="sp-actions">
+        <button onclick="selectAllSections()">All</button>
+        <button onclick="selectNoneSections()">None</button>
+      </div>
+      <div id="sp-list"></div>
+      <div id="sp-save">
+        <input id="profile-name" type="text" placeholder="Profile name (e.g. Acme - Frontend)" autocomplete="off">
+        <button onclick="saveCurrentProfile()">Save</button>
+      </div>
+    </div>
+  </div>
   <nav id="nav"></nav>
 </aside>
 <main id="main" style="display:none"></main>
 
 <script>
-var META = {
-  "1":  {icon:"\uD83D\uDFE8", pill:"Primary Skill",  sub:"Core & Advanced Concepts"},
-  "2":  {icon:"\uD83D\uDD37", pill:"Must Have",       sub:"Static Typing for JavaScript"},
-  "3":  {icon:"\uD83D\uDD17", pill:"Must Have",       sub:"Query Language for APIs"},
-  "4":  {icon:"\u25B2",        pill:"Nice to Have",    sub:"React Framework for Production"},
-  "5":  {icon:"\uD83D\uDCD6", pill:"Nice to Have",    sub:"Component Development"},
-  "6":  {icon:"\uD83E\uDDEA", pill:"Required",        sub:"Jest \u00B7 RTL \u00B7 Cypress"},
-  "7":  {icon:"\uD83C\uDFD7", pill:"Senior Level",    sub:"Scalable, Maintainable Patterns"},
-  "8":  {icon:"\uD83D\uDCCA", pill:"Senior Level",    sub:"Core Web Vitals & Performance"},
-  "9":  {icon:"\u267B",        pill:"Senior Level",    sub:"Prioritize & Refactor"},
-  "10": {icon:"\uD83C\uDFAF", pill:"Senior Level",    sub:"STAR Method & ADRs"},
-  "11": {icon:"\uD83D\uDCCB", pill:"Study This",      sub:"Questions, Checklist & Tips"}
+// Per-document section metadata (icon/pill/subtitle), keyed by filename.
+// Docs not listed here \u2014 or sections not listed within a doc \u2014 fall back
+// to a generic pin icon via getMeta(), so a new prep doc works immediately
+// even before anyone bothers curating icons for it.
+var DOC_META = {
+  "interview-prep-source.md": {
+    "1":  {icon:"\uD83D\uDFE8", pill:"Primary Skill",  sub:"Core & Advanced Concepts"},
+    "2":  {icon:"\uD83D\uDD37", pill:"Must Have",       sub:"Static Typing for JavaScript"},
+    "3":  {icon:"\uD83D\uDD17", pill:"Must Have",       sub:"Query Language for APIs"},
+    "4":  {icon:"\u25B2",        pill:"Nice to Have",    sub:"React Framework for Production"},
+    "5":  {icon:"\uD83D\uDCD6", pill:"Nice to Have",    sub:"Component Development"},
+    "6":  {icon:"\uD83E\uDDEA", pill:"Required",        sub:"Jest \u00B7 RTL \u00B7 Cypress"},
+    "7":  {icon:"\uD83C\uDFD7", pill:"Senior Level",    sub:"Scalable, Maintainable Patterns"},
+    "8":  {icon:"\uD83D\uDCCA", pill:"Senior Level",    sub:"Core Web Vitals & Performance"},
+    "9":  {icon:"\u267B",        pill:"Senior Level",    sub:"Prioritize & Refactor"},
+    "10": {icon:"\uD83C\uDFAF", pill:"Senior Level",    sub:"STAR Method & ADRs"},
+    "11": {icon:"\uD83D\uDCCB", pill:"Study This",      sub:"Questions, Checklist & Tips"},
+    "12": {icon:"\uD83E\uDD16", pill:"Emerging",        sub:"LLMs, Prompting & AI Agents"},
+    "13": {icon:"\uD83C\uDD70\uFE0F",  pill:"Framework",     sub:"Components, Signals & DI"},
+    "14": {icon:"\uD83E\uDDE9", pill:"Backend",         sub:"Modules, Controllers & TypeORM"},
+    "15": {icon:"\uD83D\uDC33", pill:"DevOps",          sub:"Containers & Compose"},
+    "16": {icon:"\u26A1",        pill:"Backend",         sub:"Caching & Real-Time Messaging"},
+    "17": {icon:"\uD83D\uDD2D", pill:"Observability",   sub:"Traces, Spans & Instrumentation"},
+    "18": {icon:"\uD83C\uDFE5", pill:"Domain",          sub:"Healthcare Data Interop"}
+  },
+  "driveway-backstage-prep.md": {
+    "1":  {icon:"\uD83C\uDFD7", pill:"Core",           sub:"Backstage Architecture"},
+    "2":  {icon:"\uD83D\uDCC1", pill:"Core",           sub:"Software Catalog & Entities"},
+    "3":  {icon:"\uD83E\uDDE9", pill:"Core",           sub:"Plugins & Extensions"},
+    "4":  {icon:"\u2699\uFE0F",  pill:"Core",           sub:"Scaffolder & Templates"},
+    "5":  {icon:"\uD83D\uDCDA", pill:"Core",           sub:"Docs-as-Code"},
+    "6":  {icon:"\uD83D\uDCCB", pill:"Nice to Have",   sub:"SpecKit, BMAD, Traceability"},
+    "7":  {icon:"\uD83E\uDD16", pill:"Must Have",      sub:"Copilot, Claude Code, Agents, MCP"},
+    "8":  {icon:"\uD83D\uDFE9", pill:"Must Have",      sub:"Node.js Backend Patterns"},
+    "9":  {icon:"\uD83D\uDD37", pill:"Leadership",     sub:"TypeScript Standards & Frontend Lead"},
+    "10": {icon:"\u2601\uFE0F",  pill:"Must Have",      sub:"Cloud Hosting & Deployment"},
+    "11": {icon:"\uD83C\uDFD4\uFE0F",  pill:"Nice to Have",   sub:"Infrastructure as Code"},
+    "12": {icon:"\uD83D\uDD0D", pill:"Nice to Have",   sub:"Elasticsearch, Logstash, Kibana"},
+    "13": {icon:"\uD83D\uDD01", pill:"Deliverable",    sub:"Jenkins / CI-CD Integration"},
+    "14": {icon:"\uD83C\uDFAB", pill:"Deliverable",    sub:"JIRA Service Desk Integration"},
+    "15": {icon:"\uD83C\uDFAF", pill:"Scenario Prep",  sub:"Typical Deliverables Walkthroughs"},
+    "16": {icon:"\uD83D\uDCCB", pill:"Study This",     sub:"Role-Specific Q&A Bank"}
+  }
 };
+
+function getMeta(num) {
+  return (DOC_META[currentDoc] || {})[num] || {icon:"\uD83D\uDCCC", pill:"", sub:""};
+}
+
+// \u2500\u2500 DOCUMENTS (which job-description prep file is loaded) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+var CURRENT_DOC_KEY = "interview-prep-current-doc";
+var DOCS = [];         // [{file, label}, ...] loaded from docs-manifest.json
+var currentDoc = "";   // filename of the doc currently loaded
+
+// \u2500\u2500 JOB PROFILES (which sections to load for a given interview) \u2500\u2500\u2500
+// Keyed per-document, so switching job descriptions never mixes up
+// section selections or saved profiles from an unrelated prep file.
+function profilesKey()        { return "interview-prep-profiles::" + currentDoc; }
+function activeProfileKey()   { return "interview-prep-active-profile::" + currentDoc; }
+function activeSelectionKey() { return "interview-prep-active-selection::" + currentDoc; }
+
+var selected = null;          // Set of section nums currently loaded
+var activeProfileName = "";   // "" means "All sections" / unsaved custom selection
+
+function loadProfiles() {
+  try { return JSON.parse(localStorage.getItem(profilesKey()) || "{}"); } catch(e) { return {}; }
+}
+function saveProfiles(p) {
+  try { localStorage.setItem(profilesKey(), JSON.stringify(p)); } catch(e) {}
+}
+function loadActiveSelection() {
+  try {
+    var raw = localStorage.getItem(activeSelectionKey());
+    return raw ? JSON.parse(raw) : null;
+  } catch(e) { return null; }
+}
+function saveActiveSelection() {
+  try {
+    localStorage.setItem(activeSelectionKey(), JSON.stringify(Array.from(selected)));
+    localStorage.setItem(activeProfileKey(), activeProfileName);
+  } catch(e) {}
+}
+
+function initSelection() {
+  var allNums = SECTIONS.map(function(s){ return s.num; });
+  var profiles = loadProfiles();
+  try { activeProfileName = localStorage.getItem(activeProfileKey()) || ""; } catch(e) { activeProfileName = ""; }
+
+  var nums = null;
+  if (activeProfileName && profiles[activeProfileName]) {
+    nums = profiles[activeProfileName];
+  } else {
+    activeProfileName = "";
+    nums = loadActiveSelection();
+  }
+  var filtered = (nums || []).filter(function(n) { return allNums.indexOf(n) !== -1; });
+  selected = new Set(filtered.length ? filtered : allNums);
+}
+
+function visibleSectionNums() {
+  return SECTIONS.map(function(s){ return s.num; }).filter(function(n){ return selected.has(n); });
+}
+
+function rerenderAfterSelectionChange() {
+  saveActiveSelection();
+  buildNav();
+  buildMain();
+  var vis = visibleSectionNums();
+  activeNum = vis.length ? vis[0] : null;
+  if (activeNum) showSection(activeNum);
+  restoreChecks();
+}
+
+// \u2500\u2500 SECTIONS PANEL (checkbox list) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+function buildSectionsPanel() {
+  var list = document.getElementById("sp-list");
+  list.innerHTML = "";
+  SECTIONS.forEach(function(sec) {
+    var m = getMeta(sec.num);
+    var row = document.createElement("label");
+    row.className = "sp-item";
+    row.innerHTML = "<input type=\"checkbox\" data-num=\"" + sec.num + "\""
+      + (selected.has(sec.num) ? " checked" : "") + "> "
+      + m.icon + " " + sec.num + ". " + esc(sec.title);
+    list.appendChild(row);
+  });
+  list.querySelectorAll("input[type=checkbox]").forEach(function(cb) {
+    cb.addEventListener("change", function() {
+      var num = this.dataset.num;
+      if (this.checked) selected.add(num); else selected.delete(num);
+      activeProfileName = ""; // manual edit diverges from any saved profile
+      document.getElementById("profile-sel").value = "";
+      rerenderAfterSelectionChange();
+    });
+  });
+}
+
+function selectAllSections() {
+  SECTIONS.forEach(function(s){ selected.add(s.num); });
+  activeProfileName = "";
+  document.getElementById("profile-sel").value = "";
+  buildSectionsPanel();
+  rerenderAfterSelectionChange();
+}
+function selectNoneSections() {
+  selected.clear();
+  activeProfileName = "";
+  document.getElementById("profile-sel").value = "";
+  buildSectionsPanel();
+  rerenderAfterSelectionChange();
+}
+function toggleSectionsPanel() {
+  var p = document.getElementById("sections-panel");
+  p.style.display = (p.style.display === "none") ? "flex" : "none";
+}
+
+// \u2500\u2500 PROFILE SELECT / SAVE / DELETE \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+function buildProfileSelect() {
+  var sel = document.getElementById("profile-sel");
+  var profiles = loadProfiles();
+  sel.innerHTML = "<option value=\"\">All sections</option>";
+  Object.keys(profiles).sort().forEach(function(name) {
+    var opt = document.createElement("option");
+    opt.value = name; opt.textContent = name;
+    sel.appendChild(opt);
+  });
+  sel.value = activeProfileName || "";
+}
+
+function onProfileSelectChange() {
+  var sel = document.getElementById("profile-sel");
+  var name = sel.value;
+  var allNums = SECTIONS.map(function(s){ return s.num; });
+  if (!name) {
+    selected = new Set(allNums);
+  } else {
+    var profiles = loadProfiles();
+    var nums = (profiles[name] || []).filter(function(n){ return allNums.indexOf(n) !== -1; });
+    selected = new Set(nums.length ? nums : allNums);
+  }
+  activeProfileName = name;
+  buildSectionsPanel();
+  rerenderAfterSelectionChange();
+}
+
+function saveCurrentProfile() {
+  var input = document.getElementById("profile-name");
+  var name = input.value.trim();
+  if (!name) { input.focus(); return; }
+  var profiles = loadProfiles();
+  profiles[name] = Array.from(selected);
+  saveProfiles(profiles);
+  activeProfileName = name;
+  buildProfileSelect();
+  saveActiveSelection();
+  input.value = "";
+}
+
+function deleteActiveProfile() {
+  var sel = document.getElementById("profile-sel");
+  var name = sel.value;
+  if (!name) return;
+  if (!window.confirm("Delete profile \"" + name + "\"?")) return;
+  var profiles = loadProfiles();
+  delete profiles[name];
+  saveProfiles(profiles);
+  activeProfileName = "";
+  buildProfileSelect();
+  saveActiveSelection();
+}
 
 // ── ESCAPE ───────────────────────────────────────────────────────
 function esc(s) {
@@ -312,7 +561,8 @@ function buildNav() {
   var nav = document.getElementById("nav");
   nav.innerHTML = "";
   SECTIONS.forEach(function(sec) {
-    var m = META[sec.num] || {icon:"&#x1F4CC;",pill:"",sub:""};
+    if (!selected.has(sec.num)) return;
+    var m = getMeta(sec.num);
     var links = sec.subs.map(function(s) {
       return "<a href=\"#\" id=\"nav-"+s.id+"\" onclick=\"navClick(event,'"+s.id+"')\">"+s.title+"</a>";
     }).join("");
@@ -330,10 +580,13 @@ function buildNav() {
 function buildMain() {
   var main = document.getElementById("main");
   main.innerHTML = "";
-  SECTIONS.forEach(function(sec, idx) {
-    var m = META[sec.num] || {icon:"&#x1F4CC;",pill:"",sub:""};
+  var first = true;
+  SECTIONS.forEach(function(sec) {
+    if (!selected.has(sec.num)) return;
+    var m = getMeta(sec.num);
     var el = document.createElement("section");
-    el.className = "ts" + (idx === 0 ? " active" : "");
+    el.className = "ts" + (first ? " active" : "");
+    first = false;
     el.id = "topic-" + sec.num;
     var inner = "<div class=\"th\"><div class=\"em\">"+m.icon+"</div>"
       +"<div><h2>"+sec.title+"</h2><p class=\"sub\">"+m.sub+"</p></div>"
@@ -431,7 +684,7 @@ function toggleCheck(li) {
   var chk = li.querySelector(".chk"); if (chk) chk.innerHTML = li.classList.contains("done") ? "&#x2713;" : "";
   try {
     var st = li.closest(".st"), idx = Array.from(li.parentNode.children).indexOf(li);
-    localStorage.setItem("chk-"+(st?st.id:"x")+"-"+idx, li.classList.contains("done")?"1":"0");
+    localStorage.setItem("chk-"+currentDoc+"-"+(st?st.id:"x")+"-"+idx, li.classList.contains("done")?"1":"0");
   } catch(e){}
 }
 
@@ -439,7 +692,7 @@ function restoreChecks() {
   try {
     document.querySelectorAll("ul.cl li").forEach(function(li) {
       var st = li.closest(".st"), idx = Array.from(li.parentNode.children).indexOf(li);
-      if (localStorage.getItem("chk-"+(st?st.id:"x")+"-"+idx) === "1") {
+      if (localStorage.getItem("chk-"+currentDoc+"-"+(st?st.id:"x")+"-"+idx) === "1") {
         li.classList.add("done"); var chk = li.querySelector(".chk"); if(chk) chk.innerHTML="&#x2713;";
       }
     });
@@ -465,29 +718,115 @@ function toggleTheme() {
   } catch(e){}
 })();
 
-// ── LOAD MD AND BOOT ──────────────────────────────────────────────
-// Reads interview-prep-source.md from the SAME folder as this HTML.
+// ── DOC PICKER ──────────────────────────────────────────────────────
+function buildDocSelect() {
+  var sel = document.getElementById("doc-sel");
+  sel.innerHTML = "";
+  DOCS.forEach(function(d) {
+    var opt = document.createElement("option");
+    opt.value = d.file; opt.textContent = d.label || d.file;
+    sel.appendChild(opt);
+  });
+  sel.value = currentDoc;
+}
+
+function updateHeaderLabel() {
+  var doc = DOCS.filter(function(d){ return d.file === currentDoc; })[0];
+  var label = doc ? doc.label : currentDoc;
+  var sub = document.getElementById("sh-sub");
+  if (sub) sub.textContent = label;
+  document.title = label + " — Interview Prep";
+}
+
+function updateUrlDoc(file) {
+  try {
+    var url = new URL(window.location.href);
+    url.searchParams.set("doc", file);
+    window.history.replaceState({}, "", url);
+  } catch(e) {}
+}
+
+// ── LOAD A DOC AND (RE)BUILD THE UI ─────────────────────────────────
 // Must be served via a local server (e.g. npx serve .) — not file://
-fetch("interview-prep-source.md")
-  .then(function(res) {
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    return res.text();
-  })
-  .then(function(md) {
-    SECTIONS = parseMD(md);
-    activeNum = SECTIONS.length ? SECTIONS[0].num : "1";
-    buildNav();
-    buildMain();
-    showSection(activeNum);
-    restoreChecks();
-    document.getElementById("loading").style.display = "none";
-    document.getElementById("sidebar").style.display = "flex";
-    document.getElementById("main").style.display = "block";
-  })
+function loadDoc(file) {
+  document.getElementById("error-msg").style.display = "none";
+  document.getElementById("loading-msg").textContent = "Loading " + file + "…";
+  document.getElementById("loading").style.display = "flex";
+  document.getElementById("sidebar").style.display = "none";
+  document.getElementById("main").style.display = "none";
+
+  fetch(file)
+    .then(function(res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.text();
+    })
+    .then(function(md) {
+      currentDoc = file;
+      try { localStorage.setItem(CURRENT_DOC_KEY, file); } catch(e) {}
+      updateUrlDoc(file);
+
+      SECTIONS = parseMD(md);
+      initSelection();
+      buildDocSelect();
+      buildProfileSelect();
+      buildSectionsPanel();
+      buildNav();
+      buildMain();
+      var vis = visibleSectionNums();
+      activeNum = vis.length ? vis[0] : (SECTIONS.length ? SECTIONS[0].num : "1");
+      showSection(activeNum);
+      restoreChecks();
+      updateHeaderLabel();
+
+      document.getElementById("loading").style.display = "none";
+      document.getElementById("sidebar").style.display = "flex";
+      document.getElementById("main").style.display = "block";
+    })
+    .catch(function(err) {
+      console.error("Failed to load " + file + ":", err);
+      document.getElementById("loading").style.display = "none";
+      document.getElementById("error-msg").style.display = "flex";
+    });
+}
+
+// ── BOOT ──────────────────────────────────────────────────────────
+// One-time listeners for controls that persist across doc switches.
+document.getElementById("doc-sel").addEventListener("change", function() {
+  loadDoc(this.value);
+});
+document.getElementById("profile-sel").addEventListener("change", onProfileSelectChange);
+document.getElementById("profile-del").addEventListener("click", deleteActiveProfile);
+
+// Fallback manifest used only if docs-manifest.json can't be fetched,
+// so the tool still works even if that file goes missing.
+var FALLBACK_DOCS = [
+  { file: "interview-prep-source.md", label: "Fullstack JS — GraphQL / TypeScript / Next.js" }
+];
+
+fetch("docs-manifest.json")
+  .then(function(res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
   .catch(function(err) {
-    console.error("Failed to load MD:", err);
-    document.getElementById("loading").style.display = "none";
-    document.getElementById("error-msg").style.display = "flex";
+    console.warn("Could not load docs-manifest.json, using fallback list:", err);
+    return FALLBACK_DOCS;
+  })
+  .then(function(docs) {
+    DOCS = docs;
+    var params = new URLSearchParams(window.location.search);
+    var requested = params.get("doc");
+    var stored = null;
+    try { stored = localStorage.getItem(CURRENT_DOC_KEY); } catch(e) {}
+
+    var has = function(f) { return DOCS.some(function(d){ return d.file === f; }); };
+    var toLoad = (requested && has(requested)) ? requested
+               : (stored && has(stored)) ? stored
+               : (DOCS.length ? DOCS[0].file : null);
+
+    if (!toLoad) {
+      document.getElementById("loading").style.display = "none";
+      document.getElementById("error-msg").style.display = "flex";
+      return;
+    }
+    loadDoc(toLoad);
   });
 </script>
 <div id="pb"></div>

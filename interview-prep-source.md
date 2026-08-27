@@ -4075,3 +4075,2744 @@ def route_to_model(task_type: str) -> str:
 
 ---
 
+## 13. Angular
+
+---
+
+### 13.1 What is Angular and How It Differs from React
+
+#### What is Angular?
+
+Angular is a **full-featured, opinionated framework** built and maintained by Google. Unlike React (a UI library) or Vue (a progressive framework), Angular ships everything you need out of the box: routing, HTTP client, forms, animations, testing utilities, and a CLI — all built in, versioned together, and designed to work as a cohesive system.
+
+This makes Angular the dominant choice in **enterprise environments** — large teams, complex applications, long-lived codebases — where consistency, structure, and built-in tooling matter more than flexibility.
+
+**Current version (2025): Angular 19/20** — the framework has undergone a major modernization since v16, replacing many legacy patterns with a cleaner, signal-based reactivity model.
+
+#### Angular vs React vs Vue — Mental Model
+
+```
+React:    A library. You assemble your own stack.
+          (React + React Router + Zustand + React Query + Vite + ...)
+          Pro: maximum flexibility. Con: decision fatigue, inconsistency.
+
+Angular:  A framework. Everything is included and integrated.
+          (Angular Router, HttpClient, RxJS, Forms, Angular CLI — all built in)
+          Pro: consistency, enterprise-ready. Con: steeper learning curve.
+
+Vue:      Sits between the two. Progressive framework.
+          Core is light; ecosystem integrates optionally.
+```
+
+#### Key Characteristics
+
+- **TypeScript-first** — TypeScript is not optional in Angular; it is the language
+- **Component-based** — the entire UI is built from components (just like React)
+- **Dependency Injection** — a built-in IoC container; services are injected, not imported directly
+- **RxJS** — reactive streams are used throughout Angular's core (Router, HttpClient, Forms)
+- **Signals** — introduced in v16, graduated to stable in v20; the new reactivity primitive that co-exists with RxJS
+- **Standalone components** — the default since v19; NgModules are now optional/legacy
+
+---
+
+### 13.2 Components — The Building Block
+
+#### What is a Component?
+
+A component is a self-contained piece of UI with its own template (HTML), styles (CSS), and logic (TypeScript). Every piece of visible UI in an Angular app is a component.
+
+Since Angular 19, components are **standalone by default** — they do not need to be declared inside an NgModule.
+
+```typescript
+// product-card.component.ts
+import { Component, input, output, computed } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+
+interface Product {
+  id: number;
+  name: string;
+  price: number;
+  inStock: boolean;
+}
+
+@Component({
+  selector: 'app-product-card',   // Used as <app-product-card> in parent templates
+  standalone: true,               // Default since Angular 19 — no NgModule needed
+  imports: [CurrencyPipe],        // Import pipes, directives, other components here
+  template: `
+    <div class="product-card" [class.out-of-stock]="!product().inStock">
+      <h3>{{ product().name }}</h3>
+      <p class="price">{{ product().price | currency }}</p>
+
+      @if (product().inStock) {
+        <button (click)="addToCart()">Add to Cart</button>
+      } @else {
+        <p class="badge">Out of Stock</p>
+      }
+
+      <p class="savings">Save {{ savingsPercent() }}% today</p>
+    </div>
+  `,
+  styles: [`
+    .out-of-stock { opacity: 0.5; }
+    .badge { color: red; }
+  `]
+})
+export class ProductCardComponent {
+  // Signal-based inputs (modern API — replaces @Input() decorator)
+  product  = input.required<Product>();  // required — throws if not provided
+  discount = input<number>(0);           // optional with default value
+
+  // Signal-based output (modern API — replaces @Output() + EventEmitter)
+  addedToCart = output<Product>();
+
+  // Computed signal — automatically updates when inputs change
+  savingsPercent = computed(() => Math.round(this.discount() * 100));
+
+  addToCart() {
+    this.addedToCart.emit(this.product());
+  }
+}
+```
+
+#### Using the Component in a Parent
+
+```typescript
+// product-list.component.ts
+@Component({
+  selector: 'app-product-list',
+  standalone: true,
+  imports: [ProductCardComponent],  // Import the child component
+  template: `
+    @for (product of products; track product.id) {
+      <app-product-card
+        [product]="product"
+        [discount]="0.15"
+        (addedToCart)="onAddedToCart($event)"
+      />
+    }
+  `
+})
+export class ProductListComponent {
+  products: Product[] = [
+    { id: 1, name: 'Laptop Pro', price: 1299, inStock: true },
+    { id: 2, name: 'Wireless Mouse', price: 49, inStock: false },
+  ];
+
+  onAddedToCart(product: Product) {
+    console.log('Added:', product.name);
+  }
+}
+```
+
+---
+
+### 13.3 Signals — Angular's Modern Reactivity
+
+#### What is a Signal?
+
+A **signal** is a reactive value that notifies Angular when it changes, so only the parts of the UI that depend on it re-render. Signals were introduced in Angular 16 and graduated to fully stable in Angular 20.
+
+Before signals, Angular used Zone.js to detect changes — it monkey-patched browser APIs and triggered change detection on every async operation in the entire app. This was often too broad and slow. Signals let Angular know *exactly* which components need updating and *when*.
+
+```typescript
+import { Component, signal, computed, effect } from '@angular/core';
+
+@Component({
+  selector: 'app-counter',
+  standalone: true,
+  template: `
+    <h2>Count: {{ count() }}</h2>
+    <h3>Doubled: {{ doubled() }}</h3>
+    <button (click)="increment()">+1</button>
+    <button (click)="decrement()">-1</button>
+    <button (click)="reset()">Reset</button>
+  `
+})
+export class CounterComponent {
+  // signal() — a writable reactive value
+  count = signal(0);
+
+  // computed() — a derived signal; auto-updates when `count` changes
+  // Read-only — you cannot call doubled.set(...)
+  doubled = computed(() => this.count() * 2);
+
+  // effect() — runs a side effect whenever signals it reads change
+  // Useful for: logging, localStorage sync, analytics
+  constructor() {
+    effect(() => {
+      console.log('Count changed to:', this.count());
+      localStorage.setItem('count', String(this.count()));
+    });
+  }
+
+  increment() { this.count.update(c => c + 1); }
+  decrement() { this.count.update(c => c - 1); }
+  reset()     { this.count.set(0); }
+}
+```
+
+#### Signal API Summary
+
+```typescript
+// Creating signals
+const name    = signal('Alice');        // WritableSignal<string>
+const items   = signal<string[]>([]);   // WritableSignal<string[]>
+
+// Reading a signal — always called as a function
+console.log(name()); // 'Alice'
+
+// Writing a signal
+name.set('Bob');                        // Replace value entirely
+name.update(current => current + '!'); // Derive new value from current
+
+// Immutable update for objects/arrays — always return NEW references
+items.update(list => [...list, 'new item']); // correct
+// items().push('new item');  // BAD — mutating in place, Angular won't detect
+
+// Computed — read-only derived signal
+const greeting = computed(() => `Hello, ${name()}!`);
+// greeting() → 'Hello, Bob!'
+
+// linkedSignal (Angular 19+) — a writable signal that resets when source changes
+import { linkedSignal } from '@angular/core';
+const selectedIndex = linkedSignal({
+  source: items,
+  computation: () => 0, // Reset to 0 whenever `items` changes
+});
+```
+
+#### Signals vs RxJS — When to Use Each
+
+```
+Signals are best for:
+  - Local component state (counters, form values, toggles)
+  - Derived/computed values
+  - Template binding
+  - Replacing @Input()/@Output() with input()/output()
+
+RxJS Observables are best for:
+  - HTTP requests (HttpClient returns Observables)
+  - WebSocket streams
+  - Complex event processing (debounce, switchMap, retry)
+  - Anything that needs multiple subscribers or operators
+
+In practice: use Signals for state, RxJS for async — bridge them with:
+  toSignal(observable$)       — converts Observable → Signal
+  toObservable(mySignal)      — converts Signal → Observable
+```
+
+```typescript
+import { toSignal, toObservable } from '@angular/core/rxjs-interop';
+import { HttpClient } from '@angular/common/http';
+import { inject } from '@angular/core';
+
+@Component({ standalone: true, template: `
+  @if (users.isLoading()) { <p>Loading...</p> }
+  @for (user of users.value(); track user.id) { <p>{{ user.name }}</p> }
+`})
+export class UsersComponent {
+  private http = inject(HttpClient);
+
+  // toSignal wraps the Observable — auto-subscribes, auto-unsubscribes
+  users = toSignal(
+    this.http.get<User[]>('/api/users'),
+    { initialValue: [] }
+  );
+}
+```
+
+---
+
+### 13.4 Template Syntax — The Modern Way
+
+Angular templates have been modernized significantly in v17+. The new **`@if`, `@for`, `@switch`** control flow syntax replaces the older `*ngIf`, `*ngFor` structural directives and is more readable, faster, and type-safe.
+
+```html
+<!-- ── CONTROL FLOW (Angular 17+ — stable in v18) ── -->
+
+<!-- @if / @else if / @else — replaces *ngIf -->
+@if (user.isAdmin) {
+  <admin-panel />
+} @else if (user.isEditor) {
+  <editor-panel />
+} @else {
+  <p>You don't have access.</p>
+}
+
+<!-- @for — replaces *ngFor — track is REQUIRED (better performance) -->
+@for (product of products; track product.id) {
+  <app-product-card [product]="product" />
+} @empty {
+  <p>No products found.</p>   <!-- shown when the array is empty -->
+}
+
+<!-- @switch — replaces ngSwitch -->
+@switch (userRole) {
+  @case ('admin')  { <admin-dashboard /> }
+  @case ('editor') { <editor-dashboard /> }
+  @default         { <viewer-dashboard /> }
+}
+
+<!-- ── @defer — lazy load components ── -->
+<!-- The component and its deps are NOT in the initial bundle -->
+@defer (on viewport) {
+  <heavy-chart-component />   <!-- loaded only when it enters viewport -->
+} @placeholder {
+  <div class="chart-skeleton" style="height: 400px"></div>
+} @loading (minimum 500ms) {
+  <spinner />
+} @error {
+  <p>Failed to load chart.</p>
+}
+
+<!-- @let — define template variables (Angular 18.1+, stable in 19) -->
+@let fullName = user.firstName + ' ' + user.lastName;
+@let userStream = user$ | async;
+
+<h1>Welcome, {{ fullName }}</h1>
+<p>Email: {{ userStream?.email }}</p>
+
+<!-- ── DATA BINDING ── -->
+<!-- Property binding — component input or DOM property -->
+<img [src]="imageUrl" [alt]="product.name">
+<button [disabled]="isLoading">Submit</button>
+
+<!-- Event binding -->
+<button (click)="save()">Save</button>
+<input (input)="onInput($event)" (keyup.enter)="submit()">
+
+<!-- Two-way binding with ngModel (requires FormsModule) -->
+<input [(ngModel)]="searchQuery">
+
+<!-- Template reference variable -->
+<input #emailInput type="email">
+<button (click)="submit(emailInput.value)">Submit</button>
+
+<!-- Pipes — transform values in templates -->
+{{ product.price | currency:'USD':'symbol':'1.2-2' }}
+{{ createdAt | date:'mediumDate' }}
+{{ description | slice:0:100 }}{{ description.length > 100 ? '...' : '' }}
+{{ user | json }}   <!-- great for debugging -->
+```
+
+---
+
+### 13.5 Dependency Injection
+
+#### What is Angular's DI System?
+
+Angular has a built-in **Inversion of Control (IoC) container**. Instead of components importing and creating their dependencies directly, they declare what they need and Angular provides it.
+
+The modern way to inject a dependency is the `inject()` function — cleaner than constructor injection and works in more contexts.
+
+```typescript
+// ── CREATING A SERVICE ──
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+
+@Injectable({
+  providedIn: 'root'  // Singleton — one instance for the whole app
+  // providedIn: 'any'  — new instance per lazy-loaded module
+})
+export class ProductService {
+  // Modern inject() function — replaces constructor injection
+  private http = inject(HttpClient);
+  private baseUrl = '/api/products';
+
+  getAll(): Observable<Product[]> {
+    return this.http.get<Product[]>(this.baseUrl).pipe(
+      catchError(err => { throw new Error('Failed to load products: ' + err.message); })
+    );
+  }
+
+  getById(id: number): Observable<Product> {
+    return this.http.get<Product>(`${this.baseUrl}/${id}`);
+  }
+
+  create(product: Partial<Product>): Observable<Product> {
+    return this.http.post<Product>(this.baseUrl, product);
+  }
+
+  update(id: number, changes: Partial<Product>): Observable<Product> {
+    return this.http.patch<Product>(`${this.baseUrl}/${id}`, changes);
+  }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+}
+
+// ── USING THE SERVICE IN A COMPONENT ──
+@Component({
+  selector: 'app-products',
+  standalone: true,
+  template: `
+    @if (loading()) { <spinner /> }
+    @for (product of products(); track product.id) {
+      <app-product-card [product]="product" />
+    }
+  `
+})
+export class ProductsComponent implements OnInit {
+  // inject() instead of constructor parameter
+  private productService = inject(ProductService);
+
+  products = signal<Product[]>([]);
+  loading  = signal(false);
+  error    = signal<string | null>(null);
+
+  ngOnInit() {
+    this.loading.set(true);
+    this.productService.getAll().subscribe({
+      next:  (data) => { this.products.set(data); this.loading.set(false); },
+      error: (err)  => { this.error.set(err.message); this.loading.set(false); }
+    });
+  }
+}
+```
+
+#### The Injector Hierarchy
+
+Angular has a tree of injectors that mirrors the component tree. This controls service scoping:
+
+```
+Root Injector (providedIn: 'root')
+  └── Shared singleton — one instance across the whole app
+      e.g., AuthService, ProductService, LoggerService
+
+Environment Injector (lazy-loaded route providers)
+  └── Lives as long as the lazy-loaded route — destroyed when you leave
+      e.g., ShoppingCartService — only needed in the checkout flow
+
+Component Injector (providers: [] in @Component)
+  └── New instance per component — isolated, destroyed with the component
+      e.g., FormStateService — local to one form
+
+// Setting component-level scope:
+@Component({
+  providers: [LocalStateService] // New instance for THIS component and its children
+})
+export class CheckoutFormComponent {}
+```
+
+---
+
+### 13.6 Routing
+
+#### Basic Route Setup (Standalone, Modern)
+
+```typescript
+// app.routes.ts
+import { Routes } from '@angular/router';
+
+export const routes: Routes = [
+  {
+    path: '',
+    redirectTo: 'home',
+    pathMatch: 'full'
+  },
+  {
+    path: 'home',
+    loadComponent: () => import('./home/home.component').then(m => m.HomeComponent),
+    // title: 'Home'  — sets document.title automatically
+  },
+  {
+    path: 'products',
+    loadComponent: () => import('./products/product-list.component').then(m => m.ProductListComponent),
+  },
+  {
+    path: 'products/:id',
+    loadComponent: () => import('./products/product-detail.component').then(m => m.ProductDetailComponent),
+  },
+  {
+    // Lazy load an entire child route config
+    path: 'admin',
+    canMatch: [authGuard, adminGuard],  // Gate lazy loading itself
+    loadChildren: () => import('./admin/admin.routes').then(m => m.ADMIN_ROUTES),
+  },
+  {
+    path: '**',
+    loadComponent: () => import('./not-found/not-found.component').then(m => m.NotFoundComponent),
+  }
+];
+
+// main.ts — bootstrapping with routing
+import { bootstrapApplication } from '@angular/platform-browser';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { AppComponent } from './app/app.component';
+import { routes } from './app/app.routes';
+
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideRouter(routes, withComponentInputBinding()), // binds route params to @Input
+    provideHttpClient(),
+  ]
+});
+```
+
+#### Route Parameters and Navigation
+
+```typescript
+// product-detail.component.ts
+import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ProductService } from '../services/product.service';
+
+@Component({
+  selector: 'app-product-detail',
+  standalone: true,
+  template: `
+    @if (product()) {
+      <h1>{{ product()!.name }}</h1>
+      <p>{{ product()!.price | currency }}</p>
+      <button (click)="goBack()">Back to Products</button>
+    }
+  `
+})
+export class ProductDetailComponent implements OnInit {
+  // With withComponentInputBinding(), route params auto-bind to inputs
+  id = input.required<string>(); // bound from URL :id param automatically
+
+  private productService = inject(ProductService);
+  private router = inject(Router);
+
+  product = signal<Product | null>(null);
+
+  ngOnInit() {
+    this.productService.getById(Number(this.id())).subscribe(
+      p => this.product.set(p)
+    );
+  }
+
+  goBack() {
+    this.router.navigate(['/products']);
+    // Or with query params:
+    // this.router.navigate(['/products'], { queryParams: { page: 1 } });
+  }
+}
+```
+
+#### Functional Route Guards (Modern — Angular 15+)
+
+```typescript
+// guards/auth.guard.ts
+import { inject } from '@angular/core';
+import { Router, CanActivateFn, CanMatchFn } from '@angular/router';
+import { AuthService } from '../services/auth.service';
+
+// canActivate — runs when navigating to an already-loaded route
+export const authGuard: CanActivateFn = (route, state) => {
+  const auth   = inject(AuthService);
+  const router = inject(Router);
+
+  if (auth.isAuthenticated()) {
+    return true;
+  }
+
+  // Redirect to login, preserve the intended URL as a query param
+  return router.createUrlTree(['/login'], {
+    queryParams: { returnUrl: state.url }
+  });
+};
+
+// canMatch — runs BEFORE lazy loading — more efficient than canActivate
+// The JS bundle for the route is never downloaded if this returns false
+export const adminGuard: CanMatchFn = (route, segments) => {
+  const auth = inject(AuthService);
+  return auth.hasRole('admin');
+};
+
+// canDeactivate — warn user about unsaved changes
+export const unsavedChangesGuard: CanDeactivateFn<unknown> = (component) => {
+  if (component instanceof ProductEditComponent && component.hasUnsavedChanges()) {
+    return confirm('You have unsaved changes. Leave anyway?');
+  }
+  return true;
+};
+
+// Applying guards in routes:
+{
+  path: 'admin',
+  canMatch: [authGuard, adminGuard],      // Checked before loading
+  canDeactivate: [unsavedChangesGuard],   // Checked before leaving
+  loadChildren: () => import('./admin/admin.routes'),
+}
+```
+
+---
+
+### 13.7 RxJS in Angular
+
+#### Why Angular Uses RxJS
+
+Angular's HttpClient, Router events, and Forms all return or expose Observables. RxJS gives you a powerful toolkit for transforming and combining those async streams.
+
+**Observable mental model:** An Observable is a lazy stream of values over time. Nothing happens until you `subscribe()`. When you're done, you must `unsubscribe()` to avoid memory leaks.
+
+```typescript
+import { Component, inject, signal, OnDestroy } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import {
+  Subject, Observable, combineLatest, of
+} from 'rxjs';
+import {
+  switchMap, debounceTime, distinctUntilChanged,
+  takeUntilDestroyed, catchError, map
+} from 'rxjs/operators';
+
+// ── THE MOST IMPORTANT RXJS OPERATORS IN ANGULAR ──
+
+// switchMap — cancel the previous request when a new one comes in
+// Perfect for search: user keeps typing, only care about the LAST request
+const search$ = searchQuery$.pipe(
+  debounceTime(300),          // Wait 300ms after user stops typing
+  distinctUntilChanged(),     // Skip if query hasn't changed
+  switchMap(query =>          // Cancel previous HTTP call, start new one
+    this.http.get<Product[]>(`/api/search?q=${query}`).pipe(
+      catchError(() => of([]))  // Return empty array on error — don't break stream
+    )
+  )
+);
+
+// mergeMap — run concurrent requests, keep ALL results
+// Perfect for: fire-and-forget operations where order doesn't matter
+const saveAll$ = itemsToSave$.pipe(
+  mergeMap(item => this.http.post('/api/items', item))
+);
+
+// concatMap — run requests one after another, preserve order
+// Perfect for: sequential uploads, ordered operations
+const uploadQueue$ = filesToUpload$.pipe(
+  concatMap(file => this.uploadService.upload(file))
+);
+
+// combineLatest — emit when ALL sources have emitted, re-emit when ANY changes
+// Perfect for: combining user filters, selected items, pagination
+const filteredProducts$ = combineLatest([
+  this.products$,
+  this.selectedCategory$,
+  this.searchQuery$,
+]).pipe(
+  map(([products, category, query]) =>
+    products
+      .filter(p => !category || p.category === category)
+      .filter(p => p.name.toLowerCase().includes(query.toLowerCase()))
+  )
+);
+```
+
+#### Memory Leak Prevention — The Modern Way
+
+```typescript
+// The problem: subscriptions that outlive the component cause memory leaks
+// Three solutions, in order of preference:
+
+// ── BEST: async pipe in template (auto-subscribes AND auto-unsubscribes) ──
+@Component({
+  template: `
+    @for (product of products$ | async; track product.id) {
+      <app-product-card [product]="product" />
+    }
+  `
+})
+export class ProductsComponent {
+  products$ = inject(ProductService).getAll();
+  // No manual subscribe(). No unsubscribe(). No memory leak.
+}
+
+// ── MODERN: takeUntilDestroyed (Angular 16+) ──
+// Works in any injection context — inject it in constructor or as field
+export class ProductsComponent {
+  private destroyRef = inject(DestroyRef);
+
+  ngOnInit() {
+    this.productService.getAll()
+      .pipe(takeUntilDestroyed(this.destroyRef)) // auto-unsubscribes on destroy
+      .subscribe(products => this.products.set(products));
+  }
+}
+
+// ── CLASSIC: manual unsubscribe with Subject ──
+export class ProductsComponent implements OnDestroy {
+  private destroy$ = new Subject<void>();
+
+  ngOnInit() {
+    this.productService.getAll()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(products => this.products.set(products));
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+}
+```
+
+---
+
+### 13.8 Forms
+
+Angular has two form approaches. Choose based on complexity:
+
+```
+Template-driven forms  → simple, uses ngModel, less code, less testable
+Reactive forms         → complex, imperative API, fully testable, preferred for enterprise
+```
+
+#### Reactive Forms (Preferred)
+
+```typescript
+import { Component, inject } from '@angular/core';
+import {
+  FormBuilder, FormGroup, Validators,
+  ReactiveFormsModule, AbstractControl
+} from '@angular/forms';
+
+// Custom validator
+function strongPassword(control: AbstractControl) {
+  const value: string = control.value || '';
+  const hasUpper   = /[A-Z]/.test(value);
+  const hasLower   = /[a-z]/.test(value);
+  const hasNumber  = /[0-9]/.test(value);
+  const hasSpecial = /[!@#$%]/.test(value);
+  const valid = hasUpper && hasLower && hasNumber && hasSpecial && value.length >= 8;
+  return valid ? null : { weakPassword: true };
+}
+
+@Component({
+  selector: 'app-register-form',
+  standalone: true,
+  imports: [ReactiveFormsModule],
+  template: `
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+      <label>Email</label>
+      <input formControlName="email" type="email">
+      @if (form.get('email')?.invalid && form.get('email')?.touched) {
+        @if (form.get('email')?.errors?.['required']) {
+          <span class="error">Email is required</span>
+        }
+        @if (form.get('email')?.errors?.['email']) {
+          <span class="error">Enter a valid email</span>
+        }
+      }
+
+      <div formGroupName="passwordGroup">
+        <label>Password</label>
+        <input formControlName="password" type="password">
+        @if (form.get('passwordGroup.password')?.errors?.['weakPassword']) {
+          <span class="error">Password must have 8+ chars, upper, lower, number, special char</span>
+        }
+
+        <label>Confirm Password</label>
+        <input formControlName="confirmPassword" type="password">
+        @if (form.get('passwordGroup')?.errors?.['mismatch']) {
+          <span class="error">Passwords do not match</span>
+        }
+      </div>
+
+      <button type="submit" [disabled]="form.invalid || loading()">
+        {{ loading() ? 'Registering...' : 'Register' }}
+      </button>
+    </form>
+  `
+})
+export class RegisterFormComponent {
+  private fb = inject(FormBuilder);
+  loading = signal(false);
+
+  form = this.fb.group({
+    email: ['', [Validators.required, Validators.email]],
+    passwordGroup: this.fb.group({
+      password:        ['', [Validators.required, strongPassword]],
+      confirmPassword: ['', Validators.required],
+    }, { validators: this.passwordsMatch }),
+  });
+
+  passwordsMatch(group: AbstractControl) {
+    const pass    = group.get('password')?.value;
+    const confirm = group.get('confirmPassword')?.value;
+    return pass === confirm ? null : { mismatch: true };
+  }
+
+  onSubmit() {
+    if (this.form.invalid) return;
+    this.loading.set(true);
+    // this.form.value has full typed access
+    console.log(this.form.value);
+  }
+}
+```
+
+---
+
+### 13.9 HTTP Interceptors
+
+Interceptors sit in the middle of every HTTP request/response cycle. Use them for: auth tokens, logging, error handling, loading indicators, request caching.
+
+```typescript
+// interceptors/auth.interceptor.ts
+import { HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { catchError, throwError } from 'rxjs';
+import { Router } from '@angular/router';
+import { AuthService } from '../services/auth.service';
+
+// Modern functional interceptor (Angular 15+)
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const auth   = inject(AuthService);
+  const router = inject(Router);
+
+  // Clone the request and add Authorization header
+  const token = auth.getToken();
+  const authReq = token
+    ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+    : req;
+
+  return next(authReq).pipe(
+    catchError(err => {
+      if (err.status === 401) {
+        auth.logout();
+        router.navigate(['/login']);
+      }
+      return throwError(() => err);
+    })
+  );
+};
+
+// interceptors/loading.interceptor.ts
+export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
+  const loadingService = inject(LoadingService);
+  loadingService.show();
+
+  return next(req).pipe(
+    finalize(() => loadingService.hide())
+  );
+};
+
+// Register interceptors in bootstrap
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideHttpClient(
+      withInterceptors([authInterceptor, loadingInterceptor])
+    ),
+  ]
+});
+```
+
+---
+
+### 13.10 Change Detection — Zone.js vs Zoneless
+
+#### The Problem with Zone.js
+
+Traditionally, Angular used Zone.js to detect changes. Zone.js patches every browser async API (`setTimeout`, `Promise`, event listeners, `fetch`, etc.) so Angular knows when to run change detection. The problem: it runs change detection on the **entire component tree** after every async event — even if nothing relevant changed.
+
+```typescript
+// OnPush — opt into manual change detection for better performance
+// The component only re-renders when:
+// 1. An @Input() reference changes
+// 2. An event fires inside the component
+// 3. An async pipe emits a new value
+// 4. Change detection is manually triggered
+
+@Component({
+  selector: 'app-product-card',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush, // opt-in to smarter CD
+  template: `<h3>{{ product.name }}</h3>`
+})
+export class ProductCardComponent {
+  @Input() product!: Product; // Only re-renders if product REFERENCE changes
+}
+```
+
+#### Zoneless Angular (v18+ experimental, stable in v20)
+
+With signals and zoneless mode, Angular no longer needs Zone.js at all. Change detection happens precisely when signals change — targeted, minimal, fast.
+
+```typescript
+// main.ts — enabling zoneless (Angular 20+, stable)
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideExperimentalZonelessChangeDetection(), // No zone.js needed
+  ]
+});
+
+// Remove zone.js from angular.json polyfills:
+// "polyfills": []  (remove "zone.js")
+
+// With signals, components automatically re-render only when
+// their signals change — no need for ChangeDetectionStrategy.OnPush
+@Component({
+  template: `<h3>{{ product().name }}</h3>` // signals drive precise updates
+})
+export class ProductCardComponent {
+  product = input.required<Product>();
+}
+```
+
+---
+
+### 13.11 @defer — Lazy Loading in Templates
+
+`@defer` is one of Angular's most powerful performance features. It lets you lazy load a component — and all its dependencies — directly in the template, triggered by a condition.
+
+```html
+<!-- ── DEFER TRIGGERS ── -->
+
+<!-- on viewport — load when the element enters the viewport -->
+@defer (on viewport) {
+  <app-heavy-chart />
+}
+
+<!-- on interaction — load when user clicks or focuses -->
+@defer (on interaction) {
+  <app-comment-section />
+}
+
+<!-- on idle — load during browser idle time (after main content renders) -->
+@defer (on idle) {
+  <app-recommendations />
+}
+
+<!-- on timer — load after a delay -->
+@defer (on timer(3000)) {
+  <app-newsletter-popup />
+}
+
+<!-- on hover — load when mouse enters the area -->
+@defer (on hover) {
+  <app-tooltip />
+}
+
+<!-- when — conditional, based on a boolean expression -->
+@defer (when userIsLoggedIn()) {
+  <app-dashboard />
+}
+
+<!-- prefetch — controls when to START downloading (separate from when to render) -->
+@defer (on viewport; prefetch on idle) {
+  <app-product-details />
+  <!-- Starts downloading during idle, renders only when viewport intersection -->
+}
+
+<!-- ── DEFER STATES ── -->
+@defer (on viewport) {
+  <app-heavy-component />     <!-- Rendered when loaded AND triggered -->
+} @placeholder (minimum 200ms) {
+  <div class="skeleton" style="height: 400px"></div>  <!-- Shown before trigger -->
+} @loading (minimum 500ms; after 100ms) {
+  <spinner />     <!-- Shown while downloading dependencies -->
+} @error {
+  <p>Failed to load component.</p>     <!-- Shown if download fails -->
+}
+```
+
+---
+
+### 13.12 Angular CLI & Tooling
+
+The Angular CLI is a first-class tool. Knowing it well impresses interviewers.
+
+```bash
+# ── INSTALLATION ──
+npm install -g @angular/cli
+ng version   # Check installed version
+
+# ── PROJECT CREATION ──
+ng new my-app                    # Create new project
+ng new my-app --standalone       # All components standalone (default in v19)
+ng new my-app --routing --style scss   # With routing + SCSS
+
+# ── CODE GENERATION ──
+ng generate component features/products/product-list
+# Shorthand:
+ng g c features/products/product-list --standalone
+ng g s services/product          # Generate service
+ng g guard guards/auth           # Generate guard
+ng g interceptor interceptors/auth  # Generate interceptor
+ng g pipe pipes/currency-format  # Generate pipe
+ng g interface models/product    # Generate interface
+
+# ── DEVELOPMENT ──
+ng serve                         # Start dev server (localhost:4200)
+ng serve --port 4201             # Custom port
+ng serve --open                  # Auto-open browser
+
+# ── BUILDING ──
+ng build                         # Development build
+ng build --configuration production  # Production build (optimized)
+# Produces: dist/my-app/ — static files ready for deployment
+
+# ── TESTING ──
+ng test                          # Run unit tests (Karma + Jasmine)
+ng test --watch=false --browsers ChromeHeadless  # CI mode
+ng e2e                           # Run E2E tests
+
+# ── LINTING ──
+ng lint                          # Run ESLint
+
+# ── ANALYSIS ──
+ng build --stats-json            # Generate bundle stats
+npx webpack-bundle-analyzer dist/my-app/stats.json  # Visualize bundle
+
+# ── MIGRATIONS ──
+ng update @angular/core @angular/cli   # Update Angular
+ng update                              # Check available updates
+```
+
+---
+
+### 13.13 Angular Interview Q&A
+
+#### Questions to Prepare
+
+**Fundamentals:**
+- What is the difference between Angular and React?
+- What is a standalone component and why was it introduced?
+- What is the Angular component lifecycle? List the hooks in order.
+- What is the difference between `@Input()` and `input()`?
+
+**Signals:**
+- What is a Signal in Angular and how does it differ from RxJS Observable?
+- What is `computed()` and when would you use it?
+- What is `effect()` and what are the rules around it?
+- What is `linkedSignal` (Angular 19+)?
+- When should you use Signals vs RxJS?
+
+**Change Detection:**
+- What is Zone.js and why is it being replaced?
+- What is `ChangeDetectionStrategy.OnPush` and when would you use it?
+- What is Zoneless Angular and how does it work?
+
+**RxJS:**
+- What is the difference between `switchMap`, `mergeMap`, and `concatMap`?
+- How do you prevent memory leaks from subscriptions? Name three ways.
+- What is `takeUntilDestroyed` and how does it work?
+- When would you use `combineLatest` vs `forkJoin`?
+
+**Routing:**
+- What is the difference between `canActivate` and `canMatch`?
+- What is lazy loading and how do you implement it with standalone components?
+- How does `withComponentInputBinding()` work?
+
+**Forms:**
+- What is the difference between Template-driven and Reactive forms?
+- How do you create a custom validator?
+- How do you implement cross-field validation (e.g., password match)?
+
+**Architecture:**
+- What is Angular's Dependency Injection hierarchy?
+- How does `providedIn: 'root'` differ from providing in a component?
+- What is an HTTP interceptor and what are common use cases?
+- What is `@defer` and what triggers are available?
+
+---
+
+### 13.14 Component Lifecycle — Reference
+
+```typescript
+// Order of lifecycle hooks:
+// constructor()        — DI setup; do NOT access DOM or inputs here
+// ngOnChanges()        — called BEFORE ngOnInit; called every time @Input changes
+// ngOnInit()           — called ONCE after first ngOnChanges; safe to use inputs
+// ngDoCheck()          — called every change detection cycle (use sparingly)
+// ngAfterContentInit() — called ONCE after ng-content is projected
+// ngAfterContentChecked() — called every time projected content is checked
+// ngAfterViewInit()    — called ONCE after component's view (and children) initialize
+// ngAfterViewChecked() — called every time the view is checked
+// ngOnDestroy()        — called just before the component is removed; clean up here
+
+@Component({ selector: 'app-lifecycle-demo', template: '' })
+export class LifecycleDemoComponent implements OnInit, OnDestroy, OnChanges {
+  @Input() title: string = '';
+  private subscription?: Subscription;
+
+  // NOT signal-based inputs — @Input with ngOnChanges
+  ngOnChanges(changes: SimpleChanges) {
+    // changes is an object keyed by input name
+    if (changes['title']) {
+      console.log('title changed from', changes['title'].previousValue,
+                  'to', changes['title'].currentValue);
+    }
+  }
+
+  ngOnInit() {
+    // Safe to access @Input values here
+    // Good place to start subscriptions
+    this.subscription = this.service.getData().subscribe();
+  }
+
+  ngAfterViewInit() {
+    // Safe to access @ViewChild elements here
+    // The DOM is fully rendered
+  }
+
+  ngOnDestroy() {
+    // ALWAYS clean up subscriptions, timers, event listeners
+    this.subscription?.unsubscribe();
+  }
+}
+
+// With signal-based inputs, ngOnChanges is less needed:
+@Component({ selector: 'app-signal-demo', template: '' })
+export class SignalDemoComponent {
+  title = input<string>('');  // Always reactive — no ngOnChanges needed
+
+  constructor() {
+    // effect() reacts automatically to signal changes
+    effect(() => {
+      console.log('title changed to:', this.title());
+    });
+  }
+}
+```
+
+---
+
+### 13.15 Pre-Interview Checklist — Angular
+
+- [ ] Can explain what makes Angular different from React (framework vs library, DI, RxJS)
+- [ ] Know standalone components: what they are and why NgModules are legacy
+- [ ] Can explain Signals: signal(), computed(), effect() with real examples
+- [ ] Know the difference between Signals and RxJS Observables — and when to use each
+- [ ] Understand toSignal() and toObservable() for bridging the two
+- [ ] Know the new template syntax: @if, @for, @switch, @defer, @let
+- [ ] Can use inject() function vs constructor injection — know why inject() is preferred
+- [ ] Know the DI hierarchy: root vs environment vs component scope
+- [ ] Can set up routing with loadComponent (lazy loading) and functional guards
+- [ ] Know canActivate vs canMatch — and why canMatch is more efficient
+- [ ] Understand RxJS: switchMap, mergeMap, concatMap, combineLatest — use cases
+- [ ] Can prevent memory leaks: async pipe, takeUntilDestroyed, or takeUntil
+- [ ] Know Reactive Forms: FormBuilder, Validators, custom validators, cross-field validation
+- [ ] Know HTTP interceptors and how to register them with provideHttpClient()
+- [ ] Understand ChangeDetectionStrategy.OnPush and why Zoneless is the future
+- [ ] Know @defer triggers: on viewport, on idle, on interaction, when condition
+- [ ] Know Angular CLI commands: generate, build, serve, test, update
+
+---
+
+## 14. NestJS + Node.js + TypeORM
+
+---
+
+### 14.1 What is NestJS?
+
+NestJS is a **TypeScript-first backend framework** built on top of Node.js and Express (or Fastify). It brings Angular-style architecture to the server side: modules, controllers, services, decorators, and a built-in IoC container. This makes it the natural backend complement when the frontend is Angular.
+
+**Why NestJS over plain Express?**
+
+```
+Express:   Unopinionated. You wire everything yourself: routing, DI, validation,
+           middleware, error handling. Freedom is fast to start, painful to scale.
+
+NestJS:    Opinionated. Every concern has a defined pattern — modules, guards,
+           interceptors, pipes, filters. Teams stay consistent as codebases grow.
+           Architecture enforced by the framework, not by convention.
+```
+
+**Core building blocks at a glance:**
+
+| Building Block | Role | Decorator |
+|---|---|---|
+| Module | Groups related code, defines the scope | `@Module()` |
+| Controller | Handles HTTP requests, routes | `@Controller()` |
+| Service / Provider | Business logic, data access | `@Injectable()` |
+| Guard | Auth / authorization gates | `@UseGuards()` |
+| Interceptor | Transform requests/responses, logging | `@UseInterceptors()` |
+| Pipe | Validate / transform input | `@UsePipes()` |
+| Filter | Handle exceptions globally | `@UseFilters()` |
+| Middleware | Run before route handler | `app.use()` |
+
+---
+
+### 14.2 Modules
+
+Every NestJS app has at least one module — the root `AppModule`. As the app grows you split functionality into **feature modules**, each owning its own controllers, services, and dependencies.
+
+```typescript
+// cats/cats.module.ts
+import { Module } from '@nestjs/common';
+import { CatsController } from './cats.controller';
+import { CatsService } from './cats.service';
+
+@Module({
+  imports:     [],             // other modules this module depends on
+  controllers: [CatsController], // handles HTTP for /cats
+  providers:   [CatsService],    // services available to inject within this module
+  exports:     [CatsService],    // expose CatsService to OTHER modules that import CatsModule
+})
+export class CatsModule {}
+
+// app.module.ts — root module wires everything together
+@Module({
+  imports:     [CatsModule, DatabaseModule, ConfigModule.forRoot()],
+  controllers: [AppController],
+  providers:   [AppService],
+})
+export class AppModule {}
+```
+
+**Module scoping rules:**
+- By default, providers are **private** to their module. Another module cannot inject `CatsService` unless `CatsModule` exports it and the consuming module imports `CatsModule`.
+- Mark a module `@Global()` to make its exports available everywhere without importing — use sparingly (only for truly app-wide singletons like logging or config).
+
+---
+
+### 14.3 Controllers
+
+Controllers handle incoming HTTP requests and return responses. They declare the route and HTTP method; the actual logic lives in services.
+
+```typescript
+// cats/cats.controller.ts
+import { Controller, Get, Post, Put, Delete, Patch,
+         Param, Body, Query, HttpCode, HttpStatus,
+         ParseIntPipe, ValidationPipe } from '@nestjs/common';
+import { CatsService } from './cats.service';
+import { CreateCatDto } from './dto/create-cat.dto';
+import { UpdateCatDto } from './dto/update-cat.dto';
+
+@Controller('cats')               // maps to /cats
+export class CatsController {
+  constructor(private readonly catsService: CatsService) {}
+
+  @Get()                          // GET /cats?breed=siamese&limit=10
+  findAll(
+    @Query('breed') breed?: string,
+    @Query('limit', ParseIntPipe) limit = 20,
+  ) {
+    return this.catsService.findAll({ breed, limit });
+  }
+
+  @Get(':id')                     // GET /cats/42
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.catsService.findOne(id);
+  }
+
+  @Post()                         // POST /cats
+  @HttpCode(HttpStatus.CREATED)
+  create(@Body(ValidationPipe) dto: CreateCatDto) {
+    return this.catsService.create(dto);
+  }
+
+  @Patch(':id')                   // PATCH /cats/42
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body(ValidationPipe) dto: UpdateCatDto,
+  ) {
+    return this.catsService.update(id, dto);
+  }
+
+  @Delete(':id')                  // DELETE /cats/42
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.catsService.remove(id);
+  }
+}
+```
+
+---
+
+### 14.4 Services and Dependency Injection
+
+Services hold business logic. The `@Injectable()` decorator registers them with NestJS's IoC container. NestJS resolves and injects dependencies automatically at startup.
+
+```typescript
+// cats/cats.service.ts
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Cat } from './entities/cat.entity';
+import { CreateCatDto } from './dto/create-cat.dto';
+
+@Injectable()
+export class CatsService {
+  constructor(
+    // @InjectRepository injects the TypeORM repository for Cat
+    @InjectRepository(Cat)
+    private readonly catRepo: Repository<Cat>,
+  ) {}
+
+  async findAll(filters: { breed?: string; limit: number }): Promise<Cat[]> {
+    const qb = this.catRepo.createQueryBuilder('cat');
+    if (filters.breed) {
+      qb.where('cat.breed = :breed', { breed: filters.breed });
+    }
+    return qb.take(filters.limit).getMany();
+  }
+
+  async findOne(id: number): Promise<Cat> {
+    const cat = await this.catRepo.findOneBy({ id });
+    if (!cat) throw new NotFoundException(`Cat #${id} not found`);
+    return cat;
+  }
+
+  async create(dto: CreateCatDto): Promise<Cat> {
+    const cat = this.catRepo.create(dto); // creates instance, does NOT save
+    return this.catRepo.save(cat);        // persists to DB
+  }
+
+  async update(id: number, dto: Partial<CreateCatDto>): Promise<Cat> {
+    await this.catRepo.update(id, dto);
+    return this.findOne(id); // return the updated entity
+  }
+
+  async remove(id: number): Promise<void> {
+    const cat = await this.findOne(id);
+    await this.catRepo.remove(cat);
+  }
+}
+```
+
+**Provider scopes:**
+
+| Scope | Behaviour | Use case |
+|---|---|---|
+| `SINGLETON` (default) | One instance, shared across the entire app | Stateless services, DB repos |
+| `REQUEST` | New instance per HTTP request, destroyed after | Per-request context (user, tenant) |
+| `TRANSIENT` | New instance every time it is injected | Rare — lightweight state objects |
+
+---
+
+### 14.5 Guards, Interceptors & Pipes
+
+```typescript
+// ── GUARD — controls access BEFORE the route handler runs ──
+import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+
+@Injectable()
+export class JwtAuthGuard implements CanActivate {
+  constructor(private jwt: JwtService) {}
+
+  canActivate(ctx: ExecutionContext): boolean {
+    const request = ctx.switchToHttp().getRequest();
+    const token = request.headers.authorization?.split(' ')[1];
+    if (!token) return false;
+    try {
+      request.user = this.jwt.verify(token);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
+// Apply at controller level, method level, or globally
+@UseGuards(JwtAuthGuard)
+@Get('profile')
+getProfile(@Request() req) { return req.user; }
+
+// ── INTERCEPTOR — wraps the handler for logging, transformation, etc. ──
+@Injectable()
+export class LoggingInterceptor implements NestInterceptor {
+  intercept(ctx: ExecutionContext, next: CallHandler): Observable<any> {
+    const now = Date.now();
+    const req = ctx.switchToHttp().getRequest();
+    return next.handle().pipe(
+      tap(() => console.log(`${req.method} ${req.url} → ${Date.now() - now}ms`))
+    );
+  }
+}
+
+// ── PIPE — validate and transform input ──
+// NestJS ships with ValidationPipe which uses class-validator decorators
+import { IsString, IsInt, Min, Max, IsOptional } from 'class-validator';
+
+export class CreateCatDto {
+  @IsString()
+  name: string;
+
+  @IsInt()
+  @Min(0)
+  @Max(30)
+  age: number;
+
+  @IsString()
+  @IsOptional()
+  breed?: string;
+}
+
+// Register globally in main.ts so every endpoint validates automatically
+app.useGlobalPipes(new ValidationPipe({
+  whitelist:        true,  // strip unknown properties
+  forbidNonWhitelisted: true, // throw if unknown properties sent
+  transform:        true,  // auto-convert string params to declared types
+}));
+```
+
+---
+
+### 14.6 Node.js Fundamentals
+
+NestJS runs on Node.js. Understanding Node's internals matters for performance, debugging, and interview questions.
+
+#### The Event Loop (Node.js perspective)
+
+```
+Node.js is single-threaded but non-blocking. It achieves concurrency through
+the event loop — the mechanism that allows async I/O without threads.
+
+Phases of the event loop (in order):
+1. timers         — setTimeout / setInterval callbacks
+2. pending I/O    — I/O errors from previous iteration
+3. idle/prepare   — internal use
+4. poll           — retrieve new I/O events (blocking if queue empty)
+5. check          — setImmediate callbacks
+6. close          — close event callbacks
+
+Between each phase: process.nextTick queue (highest priority microtask)
+                    Promise microtask queue (after nextTick)
+
+This is why: process.nextTick fires before setTimeout(fn, 0)
+             Promise.resolve() fires before setTimeout(fn, 0)
+```
+
+#### Streams — Memory-efficient I/O
+
+```typescript
+import { createReadStream, createWriteStream } from 'fs';
+import { pipeline } from 'stream/promises';
+import { createGzip } from 'zlib';
+
+// Process a 10GB file without loading it into memory
+// Each chunk flows through the pipeline without buffering the whole file
+async function compressLargeFile(input: string, output: string) {
+  await pipeline(
+    createReadStream(input),   // read chunk by chunk
+    createGzip(),              // compress each chunk
+    createWriteStream(output), // write each chunk
+  );
+}
+
+// Streaming HTTP response in NestJS (for large exports / file downloads)
+@Get('export')
+@Header('Content-Type', 'text/csv')
+@Header('Content-Disposition', 'attachment; filename="data.csv"')
+exportData(@Res() res: Response) {
+  const stream = this.dataService.createExportStream();
+  stream.pipe(res);
+}
+```
+
+---
+
+### 14.7 TypeORM — Entities and Relations
+
+TypeORM is the most popular ORM in the NestJS ecosystem. It maps TypeScript classes (entities) to database tables using decorators.
+
+```typescript
+// entities/user.entity.ts
+import {
+  Entity, PrimaryGeneratedColumn, Column, CreateDateColumn,
+  UpdateDateColumn, OneToMany, ManyToMany, JoinTable, Index
+} from 'typeorm';
+
+@Entity('users')        // maps to the "users" table
+@Index(['email'])       // database index on email for fast lookups
+export class User {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @Column({ length: 100 })
+  name: string;
+
+  @Column({ unique: true })
+  email: string;
+
+  @Column({ select: false })   // never returned in queries by default
+  passwordHash: string;
+
+  @Column({ default: true })
+  isActive: boolean;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
+
+  // ── RELATIONS ──
+
+  // One user has many orders
+  @OneToMany(() => Order, order => order.user)
+  orders: Order[];
+
+  // Many users belong to many roles
+  @ManyToMany(() => Role)
+  @JoinTable()             // @JoinTable goes on the OWNING side — creates the join table
+  roles: Role[];
+}
+
+// entities/order.entity.ts
+@Entity('orders')
+export class Order {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @Column('decimal', { precision: 10, scale: 2 })
+  total: number;
+
+  @Column({ type: 'enum', enum: ['pending', 'shipped', 'delivered', 'cancelled'] })
+  status: string;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  // Many orders belong to one user
+  @ManyToOne(() => User, user => user.orders, { onDelete: 'CASCADE' })
+  user: User;
+
+  @Column()
+  userId: number;          // foreign key column
+}
+```
+
+#### Repository Pattern and QueryBuilder
+
+```typescript
+// The repository pattern — inject and use per-entity
+@Injectable()
+export class OrdersService {
+  constructor(
+    @InjectRepository(Order)
+    private readonly orderRepo: Repository<Order>,
+  ) {}
+
+  // Simple find methods
+  findByUser(userId: number): Promise<Order[]> {
+    return this.orderRepo.findBy({ userId, status: Not('cancelled') });
+  }
+
+  // Complex queries — use QueryBuilder
+  async getRevenueByMonth(year: number): Promise<{ month: number; revenue: number }[]> {
+    return this.orderRepo
+      .createQueryBuilder('order')
+      .select('EXTRACT(MONTH FROM order.createdAt)', 'month')
+      .addSelect('SUM(order.total)', 'revenue')
+      .where('EXTRACT(YEAR FROM order.createdAt) = :year', { year })
+      .andWhere('order.status = :status', { status: 'delivered' })
+      .groupBy('month')
+      .orderBy('month', 'ASC')
+      .getRawMany();
+  }
+
+  // Transactions — wrap multiple operations atomically
+  async transferOrder(orderId: number, newUserId: number): Promise<void> {
+    await this.orderRepo.manager.transaction(async (em) => {
+      const order = await em.findOneByOrFail(Order, { id: orderId });
+      order.userId = newUserId;
+      await em.save(order);
+      // If any statement here throws, the entire transaction rolls back
+    });
+  }
+}
+```
+
+#### Migrations — The Right Way
+
+```bash
+# NEVER use synchronize: true in production
+# synchronize: true auto-alters tables on startup — dangerous with real data
+
+# Step 1: Generate a migration from your entity changes
+npx typeorm migration:generate src/migrations/AddOrderStatus -d src/data-source.ts
+
+# Step 2: REVIEW the generated UP and DOWN SQL before committing
+# Step 3: Commit the migration file alongside the entity change
+# Step 4: Run migrations before deploying new code
+npx typeorm migration:run -d src/data-source.ts
+
+# Rollback if something goes wrong
+npx typeorm migration:revert -d src/data-source.ts
+```
+
+```typescript
+// A generated migration looks like this
+export class AddOrderStatus1704067200000 implements MigrationInterface {
+  public async up(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.addColumn('orders', new TableColumn({
+      name: 'status',
+      type: 'enum',
+      enum: ['pending', 'shipped', 'delivered', 'cancelled'],
+      default: "'pending'",
+    }));
+  }
+
+  public async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.dropColumn('orders', 'status');
+    // DOWN must perfectly undo UP — used for rollbacks
+  }
+}
+```
+
+> **Interview answer:** "We use TypeORM with NestJS for database access. Entities are TypeScript classes with decorators that map to tables. We use the repository pattern for CRUD and QueryBuilder for complex joins and aggregations. In production, `synchronize` is always `false` — schema changes go through versioned migrations that are reviewed, committed with the code, and run before each deployment."
+
+---
+
+## 15. Docker
+
+---
+
+### 15.1 What is Docker and Why It Matters
+
+Docker packages an application and all its dependencies — code, runtime, libraries, config — into a **container**: a portable, isolated process that runs identically on any machine.
+
+**The problem it solves:**
+
+```
+Without Docker:          With Docker:
+"Works on my machine"    Works on every machine — dev, CI, staging, prod
+Node 16 on dev,          Same Node 20 everywhere — locked in the image
+Node 20 on prod
+3-hour onboarding        docker compose up — running in 5 minutes
+setup ritual
+"Did you install          Everything is in the Dockerfile
+postgres 15.3?"
+```
+
+**Key concepts:**
+
+| Term | What it is |
+|---|---|
+| Image | A read-only template — the blueprint for a container |
+| Container | A running instance of an image |
+| Dockerfile | Instructions to build an image layer by layer |
+| Registry | Where images are stored (Docker Hub, AWS ECR, GitHub Container Registry) |
+| Layer | Each Dockerfile instruction creates a cached layer |
+| Volume | Persistent storage that survives container restarts |
+| Network | Virtual network letting containers talk to each other |
+
+---
+
+### 15.2 Dockerfile — Production-Ready Patterns
+
+#### Multi-Stage Build (the most important pattern)
+
+A multi-stage build uses multiple `FROM` statements. The early stages (build, test) can install all tools needed to compile and test — those tools NEVER make it into the final image. Only the compiled output is copied to the lean runtime stage.
+
+```dockerfile
+# ── Stage 1: Install dependencies & build ────────────────────────────────
+FROM node:20-alpine AS builder
+WORKDIR /app
+
+# Copy package files FIRST — exploits layer caching
+# If package.json didn't change, npm ci is skipped on the next build
+COPY package.json package-lock.json ./
+RUN npm ci                          # ci = clean install, deterministic
+
+# Now copy source code (changes more often than package.json)
+COPY . .
+RUN npm run build                   # compiles TypeScript → dist/
+
+# ── Stage 2: Production runtime — lean and minimal ───────────────────────
+FROM node:20-alpine AS production
+WORKDIR /app
+
+# Create a non-root user — running as root is a security risk
+RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+
+# Only copy what we need to run the app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev               # production deps only — no dev tools
+
+COPY --from=builder /app/dist ./dist  # compiled output from builder stage
+
+# Healthcheck — Docker knows if the app is actually working
+HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/health || exit 1
+
+USER appuser                        # drop root privileges
+EXPOSE 3000
+CMD ["node", "dist/main.js"]
+
+# Result: builder stage ~500MB (with devDeps + TypeScript)
+# Production image: ~120MB (Alpine + production deps + compiled JS only)
+```
+
+#### .dockerignore — always include this
+
+```
+# .dockerignore
+node_modules/        # always reinstall fresh inside the container
+dist/                # will be rebuilt by the Dockerfile
+.git/
+.env                 # secrets must never be baked into images
+*.md
+coverage/
+.nyc_output/
+Dockerfile*
+docker-compose*
+.dockerignore
+```
+
+---
+
+### 15.3 Docker Compose — Multi-Container Development
+
+Compose describes your entire local stack in one YAML file. One command starts everything.
+
+```yaml
+# docker-compose.yml (no version: field — deprecated in modern Compose)
+services:
+  api:
+    build:
+      context: .
+      target: builder          # use the builder stage during development
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgres://postgres:password@db:5432/appdb
+      REDIS_URL: redis://redis:6379
+    volumes:
+      - .:/app                 # mount source code for hot reload
+      - /app/node_modules      # exclude node_modules from the mount
+    depends_on:
+      db:
+        condition: service_healthy    # wait until DB passes healthcheck
+      redis:
+        condition: service_started
+    command: npm run start:dev
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: appdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data   # persist data across restarts
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  postgres_data:       # named volume — persists between `docker compose down` runs
+```
+
+```bash
+# Essential Compose commands
+docker compose up -d          # start all services in background
+docker compose up -d --build  # rebuild images before starting
+docker compose logs -f api    # follow logs for the api service
+docker compose exec api sh    # open a shell inside the running api container
+docker compose down           # stop and remove containers (volumes preserved)
+docker compose down -v        # stop and remove containers AND volumes (wipes DB)
+docker compose ps             # show status of all services
+
+# Useful one-off commands
+docker compose run --rm api npm run migration:run   # run migrations
+docker compose run --rm api npm test                # run tests in container
+```
+
+---
+
+### 15.4 Essential Docker Commands Reference
+
+```bash
+# Images
+docker build -t myapp:1.0 .           # Build image from current directory
+docker build --target production .     # Build a specific stage
+docker images                          # List local images
+docker rmi myapp:1.0                   # Remove an image
+docker pull postgres:16-alpine         # Pull image from registry
+docker push myregistry.io/myapp:1.0   # Push image to registry
+
+# Containers
+docker run -d -p 3000:3000 --name api myapp:1.0  # Run detached
+docker run --rm -it myapp:1.0 sh      # Run interactive (deleted on exit)
+docker ps                              # List running containers
+docker ps -a                           # List all containers (including stopped)
+docker stop api && docker rm api       # Stop and remove
+docker logs -f api                     # Follow logs
+docker exec -it api sh                 # Open shell in running container
+
+# Cleanup (important — Docker accumulates disk usage)
+docker system prune                    # Remove stopped containers, unused images, caches
+docker system prune -a --volumes       # Aggressive cleanup including volumes
+docker volume ls                       # List volumes
+docker volume rm my_data              # Remove a specific volume
+
+# Image inspection
+docker inspect myapp:1.0              # Full metadata
+docker history myapp:1.0             # Show layers and sizes
+```
+
+> **Interview answer on Docker:** "We use multi-stage builds to separate build-time tools from the runtime image — keeping production images under 150MB compared to 600MB+ without it. Dockerfile layer ordering puts package.json copies before source code copies so the npm install layer is cached and skipped on most builds. We never run as root — every Dockerfile creates a non-root user. Health checks let the orchestrator and Compose know when a service is genuinely ready, not just started."
+
+---
+
+## 16. Redis + SignalR
+
+---
+
+### 16.1 Redis — What it is and Why You Need It
+
+Redis (Remote Dictionary Server) is an **in-memory data store** — all data lives in RAM, which is why read/write operations complete in sub-millisecond time. It is used as a cache, message broker, session store, rate limiter, and distributed lock manager.
+
+According to Stack Overflow's 2025 Developer Survey, Redis is the most used database among professional developers for caching workloads — for the fifth consecutive year.
+
+**When to use Redis vs a primary database:**
+
+```
+Primary database (Postgres, MySQL):
+  Durability — data survives crashes
+  Complex queries — JOINs, transactions, aggregations
+  Source of truth
+  Use for: permanent business data
+
+Redis:
+  Speed — sub-millisecond, in-memory
+  Ephemeral or derivable data
+  Shared state across multiple server instances
+  Use for: caches, sessions, rate limiting, real-time pub/sub, queues
+```
+
+---
+
+### 16.2 Core Data Structures
+
+Redis is not just key-value. It has data structures with dedicated commands, each optimised for specific use cases.
+
+```bash
+# ── STRINGS — atomic counters, simple values ──
+SET user:1:name "Alice" EX 3600   # set with 1-hour TTL
+GET user:1:name                    # "Alice"
+INCR page:home:views               # atomic increment (no race conditions)
+SETNX lock:payment:99 1            # NX = only set if Not eXists (distributed lock)
+
+# ── HASHES — structured objects, more memory-efficient than JSON strings ──
+HSET user:1 name "Alice" email "alice@example.com" age "30"
+HGET user:1 name                   # "Alice"
+HGETALL user:1                     # { name: "Alice", email: "...", age: "30" }
+HINCRBY user:1 age 1               # atomically increment the age field
+
+# ── LISTS — ordered sequences, queues, recent items ──
+LPUSH notifications:user:1 "New message"    # push to left (head)
+RPUSH notifications:user:1 "System alert"   # push to right (tail)
+LRANGE notifications:user:1 0 9             # get first 10 items
+LLEN notifications:user:1                   # list length
+BRPOP queue:emails 30                       # blocking pop (wait up to 30s)
+
+# ── SETS — unique members, tags, membership checks ──
+SADD user:1:roles "admin" "editor"
+SISMEMBER user:1:roles "admin"             # 1 (true)
+SUNION user:1:roles user:2:roles           # union of two users' roles
+
+# ── SORTED SETS — ranked data, leaderboards ──
+ZADD leaderboard 1500 "Alice" 2300 "Bob" 980 "Carol"
+ZRANGE leaderboard 0 2 WITHSCORES REV     # top 3: Bob, Alice, Carol
+ZINCRBY leaderboard 200 "Carol"           # Carol +200 points → 1180
+ZRANK leaderboard "Bob"                   # rank 0 (top)
+```
+
+---
+
+### 16.3 Cache-Aside Pattern — The Most Common Pattern
+
+```typescript
+import { Injectable } from '@nestjs/common';
+import { InjectRedis } from '@nestjs-modules/ioredis';
+import Redis from 'ioredis';
+import { UsersRepository } from './users.repository';
+
+@Injectable()
+export class UsersService {
+  private readonly TTL = 3600; // 1 hour in seconds
+
+  constructor(
+    @InjectRedis() private readonly redis: Redis,
+    private readonly usersRepo: UsersRepository,
+  ) {}
+
+  async findById(id: number): Promise<User> {
+    const cacheKey = `user:${id}`;
+
+    // 1. Check cache first
+    const cached = await this.redis.get(cacheKey);
+    if (cached) {
+      return JSON.parse(cached); // CACHE HIT — skips DB entirely
+    }
+
+    // 2. Cache miss — fetch from database
+    const user = await this.usersRepo.findById(id);
+    if (!user) throw new NotFoundException(`User ${id} not found`);
+
+    // 3. Store in cache for next time
+    await this.redis.setex(cacheKey, this.TTL, JSON.stringify(user));
+
+    return user;
+  }
+
+  async update(id: number, dto: UpdateUserDto): Promise<User> {
+    const updated = await this.usersRepo.update(id, dto);
+
+    // INVALIDATE cache after write — stale cache is worse than no cache
+    await this.redis.del(`user:${id}`);
+
+    return updated;
+  }
+}
+```
+
+---
+
+### 16.4 Pub/Sub — Real-Time Messaging Across Services
+
+Redis Pub/Sub lets any number of processes subscribe to a channel and receive messages published by any other process — with no direct coupling between publisher and subscriber.
+
+**Important:** Pub/Sub requires **two separate Redis clients** — one for publishing, one for subscribing. A subscribing client is blocked in listener mode and cannot issue other commands.
+
+```typescript
+import Redis from 'ioredis';
+
+// subscriber.ts — one dedicated connection for listening
+const sub = new Redis({ host: 'redis', port: 6379 });
+
+await sub.subscribe('notifications', 'orders');
+
+sub.on('message', (channel: string, message: string) => {
+  const payload = JSON.parse(message);
+
+  if (channel === 'notifications') {
+    console.log('New notification:', payload);
+  }
+
+  if (channel === 'orders') {
+    console.log('Order event:', payload);
+    processOrderEvent(payload);
+  }
+});
+
+// publisher.ts — separate connection for publishing
+const pub = new Redis({ host: 'redis', port: 6379 });
+
+async function publishOrderCreated(order: Order) {
+  await pub.publish('orders', JSON.stringify({
+    event: 'order.created',
+    orderId: order.id,
+    userId: order.userId,
+    total: order.total,
+    timestamp: Date.now(),
+  }));
+}
+```
+
+---
+
+### 16.5 Rate Limiting with Redis
+
+```typescript
+// Sliding window rate limiter using Redis INCR + EXPIRE
+// Thread-safe because INCR is an atomic Redis operation
+
+async function isRateLimited(
+  redis: Redis,
+  identifier: string,  // e.g., "ip:192.168.1.1" or "user:42"
+  limit: number,       // max requests
+  windowSeconds: number,
+): Promise<boolean> {
+  const key = `ratelimit:${identifier}`;
+  const count = await redis.incr(key);
+
+  if (count === 1) {
+    // First request in this window — set the expiry
+    await redis.expire(key, windowSeconds);
+  }
+
+  return count > limit; // true = rate limited
+}
+
+// In a NestJS guard:
+@Injectable()
+export class RateLimitGuard implements CanActivate {
+  constructor(@InjectRedis() private redis: Redis) {}
+
+  async canActivate(ctx: ExecutionContext): Promise<boolean> {
+    const req = ctx.switchToHttp().getRequest();
+    const ip = req.ip;
+    const limited = await isRateLimited(this.redis, `ip:${ip}`, 100, 60);
+    if (limited) throw new HttpException('Too Many Requests', 429);
+    return true;
+  }
+}
+```
+
+---
+
+### 16.6 Distributed Locks
+
+When multiple server instances might update the same resource simultaneously, a distributed lock ensures only one does at a time.
+
+```typescript
+// Atomic lock with SET NX PX — the only correct way
+// SET key value NX PX ttl = Set only if Not eXists, with ttl in milliseconds
+async function withLock<T>(
+  redis: Redis,
+  lockKey: string,
+  ttlMs: number,
+  work: () => Promise<T>,
+): Promise<T | null> {
+  const lockValue = `${process.pid}-${Date.now()}-${Math.random()}`;
+
+  // Acquire the lock atomically
+  const acquired = await redis.set(lockKey, lockValue, 'PX', ttlMs, 'NX');
+  if (!acquired) return null; // someone else holds the lock
+
+  try {
+    return await work();
+  } finally {
+    // Release: ONLY if we still own the lock
+    // Lua script is atomic — prevents releasing someone else's lock
+    const releaseLua = `
+      if redis.call("get", KEYS[1]) == ARGV[1] then
+        return redis.call("del", KEYS[1])
+      else
+        return 0
+      end
+    `;
+    await redis.eval(releaseLua, 1, lockKey, lockValue);
+  }
+}
+
+// Usage — prevent double-processing a payment
+async function processPayment(orderId: number) {
+  const result = await withLock(
+    redis, `lock:payment:order:${orderId}`, 30_000,
+    async () => {
+      // Only one server instance runs this at a time
+      return paymentGateway.charge(orderId);
+    }
+  );
+  if (!result) throw new ConflictException('Payment already in progress');
+  return result;
+}
+```
+
+---
+
+### 16.7 SignalR — Real-Time Communication
+
+SignalR is an event-driven technology that enables real-time features in .NET applications by managing persistent connections between the server and connected clients. It negotiates the most efficient transport available, prioritizing WebSockets, and falling back to Server-Sent Events (SSE) or long polling when necessary.
+
+#### WebSocket vs SignalR — the key distinction
+
+```
+Raw WebSocket:    Low-level protocol. You handle serialization,
+                  routing, reconnection, groups, and error recovery yourself.
+                  Works with any language/platform.
+
+SignalR:          Library built on top of WebSocket (+ SSE + long polling fallback).
+                  Hub abstraction — call server methods from client and vice versa.
+                  Built-in groups, connection tracking, automatic reconnection.
+                  Server must be ASP.NET Core. Clients: JavaScript, C#, Java.
+```
+
+Automatic transport negotiation: SignalR tries WebSocket first, falls back to Server-Sent Events, then Long Polling. For corporate environments with restrictive proxies, this fallback matters. Groups: Built-in broadcasting to named groups without maintaining your own connection registry.
+
+#### SignalR Server — ASP.NET Core Hub
+
+```csharp
+// ChatHub.cs
+using Microsoft.AspNetCore.SignalR;
+
+public class ChatHub : Hub
+{
+    // Called by client: connection.invoke("SendMessage", user, text)
+    public async Task SendMessage(string user, string message)
+    {
+        // Broadcast to ALL connected clients
+        await Clients.All.SendAsync("ReceiveMessage", user, message);
+    }
+
+    // Send to a specific user by their connection ID
+    public async Task SendPrivateMessage(string targetConnectionId, string message)
+    {
+        await Clients.Client(targetConnectionId)
+                     .SendAsync("ReceiveMessage", "Private", message);
+    }
+
+    // Groups — named channels (e.g. chat rooms, per-user notifications)
+    public async Task JoinRoom(string roomName)
+    {
+        await Groups.AddToGroupAsync(Context.ConnectionId, roomName);
+        await Clients.Group(roomName)
+                     .SendAsync("ReceiveMessage", "System", $"{Context.ConnectionId} joined");
+    }
+
+    public async Task LeaveRoom(string roomName)
+    {
+        await Groups.RemoveFromGroupAsync(Context.ConnectionId, roomName);
+    }
+
+    public async Task SendToRoom(string roomName, string user, string message)
+    {
+        // Send to all members of the group except the sender
+        await Clients.OthersInGroup(roomName)
+                     .SendAsync("ReceiveMessage", user, message);
+    }
+
+    // Lifecycle events
+    public override async Task OnConnectedAsync()
+    {
+        Console.WriteLine($"Client connected: {Context.ConnectionId}");
+        await base.OnConnectedAsync();
+    }
+
+    public override async Task OnDisconnectedAsync(Exception? exception)
+    {
+        Console.WriteLine($"Client disconnected: {Context.ConnectionId}");
+        await base.OnDisconnectedAsync(exception);
+    }
+}
+
+// Program.cs — register and map the hub
+builder.Services.AddSignalR();
+// For scale-out across multiple server instances — use Redis backplane
+builder.Services.AddSignalR()
+    .AddStackExchangeRedis("redis:6379");
+
+app.MapHub<ChatHub>("/chatHub");
+```
+
+#### SignalR JavaScript Client
+
+```typescript
+// client.ts — using @microsoft/signalr npm package
+import * as signalR from '@microsoft/signalr';
+
+const connection = new signalR.HubConnectionBuilder()
+  .withUrl('https://api.example.com/chatHub', {
+    accessTokenFactory: () => localStorage.getItem('jwt') ?? '',
+  })
+  .withAutomaticReconnect([0, 1000, 5000, 10000]) // retry delays in ms
+  .configureLogging(signalR.LogLevel.Warning)
+  .build();
+
+// Register handlers BEFORE starting
+connection.on('ReceiveMessage', (user: string, message: string) => {
+  console.log(`${user}: ${message}`);
+  appendMessageToUI(user, message);
+});
+
+connection.onreconnecting(error => {
+  console.log('Reconnecting...', error);
+  showReconnectingBanner();
+});
+
+connection.onreconnected(connectionId => {
+  console.log('Reconnected:', connectionId);
+  hideReconnectingBanner();
+});
+
+connection.onclose(error => {
+  console.log('Connection closed:', error);
+  showOfflineBanner();
+});
+
+// Start connection
+await connection.start();
+console.log('Connected to SignalR hub');
+
+// Join a room
+await connection.invoke('JoinRoom', 'room-general');
+
+// Send a message
+async function sendMessage(text: string) {
+  await connection.invoke('SendToRoom', 'room-general', 'Alice', text);
+}
+
+// Send message with error handling
+async function sendMessageSafe(text: string) {
+  try {
+    await connection.invoke('SendToRoom', 'room-general', 'Alice', text);
+  } catch (err) {
+    console.error('Failed to send:', err);
+  }
+}
+```
+
+#### SignalR Scaling — the Redis Backplane
+
+SignalR provides built-in support for scaling out using backplanes like Redis or Azure SignalR Service, which simplifies scaling across multiple servers.
+
+```
+Problem: With multiple server instances (load balanced), each instance
+         only knows about its own WebSocket connections.
+         Client A connects to Server 1. Client B connects to Server 2.
+         If Server 1 calls Clients.All.SendAsync(), Client B never gets it!
+
+Solution: Redis backplane
+         All SignalR instances connect to Redis.
+         When Server 1 broadcasts, it publishes to Redis.
+         Redis distributes to all instances.
+         Server 2 delivers to its connected clients.
+
+Redis ←→ Server 1 ←→ Client A
+      ←→ Server 2 ←→ Client B   (all clients receive the broadcast)
+```
+
+| Scenario | Use |
+|---|---|
+| Single server, small scale | SignalR self-hosted (no backplane needed) |
+| Multiple servers, medium scale | SignalR + Redis backplane |
+| Large scale, global distribution | Azure SignalR Service (managed) |
+| Polyglot clients (Python, Go, iOS) | Raw WebSocket or MQTT |
+| Insurance dashboards, live notifications | SignalR with Redis backplane |
+
+---
+
+## 17. OpenTelemetry
+
+---
+
+### 17.1 What is OpenTelemetry?
+
+OpenTelemetry (OTel) is a **vendor-neutral, open-source observability framework** standardized by the CNCF. It defines how to collect, process, and export three types of telemetry — the "three pillars of observability":
+
+```
+Logs    → what happened ("Error: User 42 not found at 14:32:01")
+Metrics → aggregated numbers (requests per second, error rate, CPU %)
+Traces  → the journey of one request across all services
+
+Alone:   Logs tell you something failed.
+         Metrics tell you something is degraded.
+         Traces tell you WHERE time was spent and what caused it.
+
+Together: A span's traceId links to its logs. The trace timestamp
+          correlates with a metrics spike. This is full observability.
+```
+
+**Why OTel vs vendor-specific SDKs:**
+
+```
+Before OTel: Instrument with Datadog SDK. Switch to Grafana? Rewrite all instrumentation.
+After OTel:  Instrument once with OTel. Point the exporter at any backend:
+             Jaeger, Grafana Tempo, Datadog, AWS X-Ray, Honeycomb.
+             Change backends by changing config, not code.
+```
+
+---
+
+### 17.2 Traces, Spans and Context Propagation
+
+```
+TRACE — the full journey of one request across ALL services
+
+    Browser
+       │
+       ▼
+ ┌─────────────────────────────────────────────────────┐
+ │ Trace ID: a1b2c3d4e5f6...                          │
+ │                                                     │
+ │ [Span: HTTP GET /orders]──────────────── 245ms      │
+ │    │                                                │
+ │    ├─[Span: auth.verify]────── 12ms                │
+ │    │                                                │
+ │    ├─[Span: db.query orders]── 180ms  ← bottleneck │
+ │    │    └─[Span: db.connect]── 150ms  ← root cause │
+ │    │                                                │
+ │    └─[Span: redis.get cache]── 3ms                 │
+ └─────────────────────────────────────────────────────┘
+
+Each span records: name, start time, duration, status, attributes (key-value pairs)
+```
+
+**Context propagation** is how trace context travels across service boundaries. When Service A calls Service B, it injects the current trace context into the HTTP headers using the W3C `traceparent` header:
+
+```
+traceparent: 00-a1b2c3d4e5f6789012345678abcdef01-0123456789abcdef-01
+             ^^ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ ^^^^^^^^^^^^^^^^ ^^
+             version      trace ID (128-bit)        span ID (64-bit) flags
+```
+
+Service B reads this header, creates a child span with the same `traceId`, and the two spans appear in the same trace in your observability tool.
+
+---
+
+### 17.3 Instrumentation in Node.js / NestJS
+
+```typescript
+// instrumentation.ts — MUST be loaded before your app code
+// Run with: node --import ./instrumentation.js dist/main.js
+
+import { NodeSDK } from '@opentelemetry/sdk-node';
+import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
+import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
+import { Resource } from '@opentelemetry/resources';
+import { SEMRESATTRS_SERVICE_NAME, SEMRESATTRS_SERVICE_VERSION }
+  from '@opentelemetry/semantic-conventions';
+
+const sdk = new NodeSDK({
+  resource: new Resource({
+    [SEMRESATTRS_SERVICE_NAME]:    'orders-service',
+    [SEMRESATTRS_SERVICE_VERSION]: '1.4.2',
+    'deployment.environment':      process.env.NODE_ENV ?? 'development',
+  }),
+
+  // Auto-instrumentation: zero code changes needed for
+  // Express, NestJS HTTP, PostgreSQL, Redis, gRPC, fetch, etc.
+  instrumentations: [getNodeAutoInstrumentations({
+    '@opentelemetry/instrumentation-fs': { enabled: false }, // too noisy
+  })],
+
+  // Export traces to a collector (Jaeger, Grafana Tempo, Datadog, etc.)
+  traceExporter: new OTLPTraceExporter({
+    url: process.env.OTEL_EXPORTER_OTLP_ENDPOINT ?? 'http://localhost:4318/v1/traces',
+  }),
+});
+
+sdk.start();
+console.log('OpenTelemetry instrumentation started');
+
+// Graceful shutdown
+process.on('SIGTERM', () => sdk.shutdown());
+```
+
+---
+
+### 17.4 Manual Spans — Instrumenting Business Logic
+
+Auto-instrumentation covers HTTP, DB, Redis. For YOUR business logic you add custom spans.
+
+```typescript
+import { trace, SpanStatusCode, context, propagation } from '@opentelemetry/api';
+
+const tracer = trace.getTracer('orders-service', '1.4.2');
+
+@Injectable()
+export class OrdersService {
+  async processOrder(orderId: number, userId: number): Promise<OrderResult> {
+
+    // Create a span for the entire business operation
+    return tracer.startActiveSpan('orders.process', async (span) => {
+      try {
+        // Add structured context to the span
+        span.setAttributes({
+          'order.id':   orderId,
+          'user.id':    userId,
+          'app.module': 'orders',
+        });
+
+        // Nested span for a sub-operation
+        const payment = await tracer.startActiveSpan('payment.charge', async (paySpan) => {
+          try {
+            paySpan.setAttribute('payment.amount', 99.99);
+            const result = await this.paymentService.charge(orderId);
+            paySpan.setStatus({ code: SpanStatusCode.OK });
+            return result;
+          } catch (err) {
+            paySpan.setStatus({ code: SpanStatusCode.ERROR, message: err.message });
+            paySpan.recordException(err);     // records stack trace on the span
+            throw err;
+          } finally {
+            paySpan.end();                    // ALWAYS end spans
+          }
+        });
+
+        span.setStatus({ code: SpanStatusCode.OK });
+        return { orderId, payment };
+
+      } catch (err) {
+        span.setStatus({ code: SpanStatusCode.ERROR, message: err.message });
+        span.recordException(err);
+        throw err;
+      } finally {
+        span.end();                           // ALWAYS end the parent span too
+      }
+    });
+  }
+}
+```
+
+---
+
+### 17.5 Correlating Logs with Traces
+
+The most powerful observability pattern is embedding the active `traceId` and `spanId` into every log line. Then in your observability tool you can jump from a failing span directly to its logs.
+
+```typescript
+import { trace } from '@opentelemetry/api';
+import winston from 'winston';
+
+// Custom Winston format that injects trace context into every log entry
+const traceContextFormat = winston.format((info) => {
+  const activeSpan = trace.getActiveSpan();
+  if (activeSpan) {
+    const ctx = activeSpan.spanContext();
+    info['traceId'] = ctx.traceId;
+    info['spanId']  = ctx.spanId;
+  }
+  return info;
+});
+
+const logger = winston.createLogger({
+  format: winston.format.combine(
+    winston.format.timestamp(),
+    traceContextFormat(),    // inject traceId + spanId
+    winston.format.json(),
+  ),
+  transports: [new winston.transports.Console()],
+});
+
+// Now every log includes trace context:
+// {
+//   "level": "info",
+//   "message": "Order processed",
+//   "orderId": 42,
+//   "traceId": "a1b2c3d4e5f6789012345678abcdef01",
+//   "spanId": "0123456789abcdef"
+// }
+// → In Grafana: click the traceId to jump directly to the trace
+logger.info('Order processed', { orderId: 42 });
+```
+
+> **Interview answer on OpenTelemetry:** "We instrument our Node.js services with OTel. Auto-instrumentation covers HTTP, database, and Redis calls with zero code changes. For business logic we add custom spans manually. Every log entry includes the active traceId via a custom Winston format, so we can correlate a slow trace directly with its logs. Traces export to Grafana Tempo via OTLP. This is vendor-neutral — we can switch observability backends by changing the exporter config, not the instrumentation code."
+
+---
+
+## 18. FHIR Medical Resource Specifications
+
+---
+
+### 18.1 What is FHIR?
+
+FHIR (Fast Healthcare Interoperability Resources) is an open healthcare data standard from HL7 International. It defines how clinical and administrative health data — patients, observations, prescriptions, encounters — is structured and exchanged between systems using REST APIs, JSON, and XML.
+
+**The problem before FHIR:**
+
+```
+Hospital A uses: HL7 v2 (pipe-delimited text messages, created 1987)
+Hospital B uses: C-CDA (XML documents, verbose, hard to parse)
+Lab C uses:      Proprietary JSON API
+
+None of them can talk to each other without expensive custom integration.
+Patient data is siloed. Doctors lack complete records. Outcomes suffer.
+```
+
+**FHIR's solution:**
+
+```
+One standard. RESTful APIs. JSON or XML. 150+ typed Resources.
+GET /fhir/Patient/42        → returns the patient
+GET /fhir/Observation?patient=42&code=29463-7  → returns weight observations
+POST /fhir/Bundle           → submit multiple resources atomically
+
+Any system implementing FHIR speaks the same language.
+```
+
+The 2024 State of FHIR Survey revealed that 22 out of 38 respondents use FHIR R4 as their primary version, demonstrating its market dominance. R4 is the standard to build to in 2025 — mandated by the US 21st Century Cures Act for certified EHRs.
+
+---
+
+### 18.2 The FHIR Resource Model
+
+Everything in FHIR is a **Resource** — a typed, versioned, RESTful object with a defined schema. Resources are the atomic units of health data.
+
+```
+FHIR Resource categories:
+
+CLINICAL:
+  Patient          — demographics, identifiers, contact info
+  Observation      — measurements, lab results, vital signs
+  Condition        — diagnoses, problems, health concerns
+  MedicationRequest — prescriptions
+  Procedure        — surgical procedures, treatments
+  DiagnosticReport — lab panels, imaging reports
+  AllergyIntolerance — allergies and intolerances
+  Encounter        — a visit, admission, or appointment
+
+WORKFLOW:
+  Appointment      — scheduled visits
+  Task             — work items in a workflow
+  ServiceRequest   — orders for procedures, labs, referrals
+  Claim            — insurance claims
+
+INFRASTRUCTURE:
+  Bundle           — container for multiple resources (like a transaction)
+  OperationOutcome — error and validation responses
+  CapabilityStatement — describes what a server supports
+  ValueSet / CodeSystem — terminology definitions (LOINC, SNOMED, ICD-10)
+```
+
+---
+
+### 18.3 Core Resources in Depth
+
+```json
+// Patient resource (R4) — the central entity everything links to
+{
+  "resourceType": "Patient",
+  "id": "patient-001",
+  "meta": {
+    "versionId": "1",
+    "lastUpdated": "2025-06-01T10:00:00Z"
+  },
+  "identifier": [
+    {
+      "system": "http://hospital.example.org/patients",
+      "value": "MRN-12345"
+    }
+  ],
+  "name": [
+    {
+      "use": "official",
+      "family": "Smith",
+      "given": ["John", "William"]
+    }
+  ],
+  "gender": "male",
+  "birthDate": "1985-04-23",
+  "telecom": [
+    { "system": "phone", "value": "+1-555-867-5309", "use": "mobile" },
+    { "system": "email", "value": "john.smith@example.com" }
+  ],
+  "address": [
+    {
+      "use": "home",
+      "line": ["123 Main St"],
+      "city": "Springfield",
+      "state": "IL",
+      "postalCode": "62701",
+      "country": "US"
+    }
+  ],
+  "communication": [
+    {
+      "language": {
+        "coding": [{ "system": "urn:ietf:bcp:47", "code": "en-US" }]
+      },
+      "preferred": true
+    }
+  ]
+}
+```
+
+```json
+// Observation resource — lab result, vital sign, assessment score
+// Uses LOINC codes for standardized meaning (critical for interoperability)
+{
+  "resourceType": "Observation",
+  "id": "obs-blood-pressure-001",
+  "status": "final",
+  "category": [
+    {
+      "coding": [{
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs",
+        "display": "Vital Signs"
+      }]
+    }
+  ],
+  "code": {
+    "coding": [{
+      "system": "http://loinc.org",
+      "code": "85354-9",            // LOINC code for blood pressure panel
+      "display": "Blood pressure panel"
+    }]
+  },
+  "subject": {
+    "reference": "Patient/patient-001"  // links back to the Patient
+  },
+  "effectiveDateTime": "2025-06-01T09:30:00Z",
+  "component": [
+    {
+      "code": {
+        "coding": [{ "system": "http://loinc.org", "code": "8480-6", "display": "Systolic BP" }]
+      },
+      "valueQuantity": { "value": 120, "unit": "mmHg", "system": "http://unitsofmeasure.org", "code": "mm[Hg]" }
+    },
+    {
+      "code": {
+        "coding": [{ "system": "http://loinc.org", "code": "8462-4", "display": "Diastolic BP" }]
+      },
+      "valueQuantity": { "value": 80, "unit": "mmHg", "system": "http://unitsofmeasure.org", "code": "mm[Hg]" }
+    }
+  ]
+}
+```
+
+---
+
+### 18.4 The FHIR RESTful API
+
+FHIR defines a standard REST API that every FHIR server must implement. This is what makes interoperability possible — any client knows how to talk to any FHIR server.
+
+```bash
+# Base URL structure
+https://fhir.server.example.org/fhir/R4/[ResourceType]/[id]
+
+# ── CRUD operations ──
+GET    /fhir/Patient/42                         # Read one patient
+POST   /fhir/Patient                            # Create (server assigns ID)
+PUT    /fhir/Patient/42                         # Full update (replace)
+PATCH  /fhir/Patient/42                         # Partial update
+DELETE /fhir/Patient/42                         # Delete
+
+# ── Search — rich parameter system ──
+GET /fhir/Patient?name=Smith                    # Search by name
+GET /fhir/Patient?birthdate=1985-04-23          # By birth date
+GET /fhir/Patient?identifier=MRN-12345          # By identifier
+GET /fhir/Observation?patient=42&code=29463-7   # Patient's weight obs
+GET /fhir/Observation?patient=42&date=ge2025-01-01  # Obs since Jan 2025
+
+# ── Chaining — traverse references in one query ──
+GET /fhir/Observation?patient.name=Smith        # Obs for patients named Smith
+
+# ── Include — fetch related resources in one call ──
+GET /fhir/MedicationRequest?patient=42&_include=MedicationRequest:medication
+# Returns: the MedicationRequest AND the referenced Medication resource
+
+# ── History — view all versions of a resource ──
+GET /fhir/Patient/42/_history
+GET /fhir/Patient/42/_history/3                 # specific version
+
+# ── Capability statement — discover what a server supports ──
+GET /fhir/metadata
+```
+
+---
+
+### 18.5 Bundle — Atomic Multi-Resource Transactions
+
+A Bundle groups multiple resources into a single request. The `transaction` type executes all entries atomically — all succeed or all fail.
+
+```json
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "request": { "method": "POST", "url": "Patient" },
+      "resource": {
+        "resourceType": "Patient",
+        "name": [{ "family": "Smith", "given": ["John"] }],
+        "birthDate": "1985-04-23"
+      }
+    },
+    {
+      "request": { "method": "POST", "url": "Condition" },
+      "resource": {
+        "resourceType": "Condition",
+        "subject": { "reference": "urn:uuid:patient-temp-id" },
+        "code": {
+          "coding": [{
+            "system": "http://hl7.org/fhir/sid/icd-10",
+            "code": "I10",
+            "display": "Essential hypertension"
+          }]
+        },
+        "clinicalStatus": {
+          "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/condition-clinical", "code": "active" }]
+        }
+      }
+    }
+  ]
+}
+```
+
+---
+
+### 18.6 Terminology — LOINC, SNOMED CT, ICD-10
+
+Codes are what make FHIR semantically interoperable. Without standard codes, "weight" in System A might mean something different than "weight" in System B.
+
+| Code System | What it codes | Example |
+|---|---|---|
+| LOINC | Lab tests, observations, vital signs | `29463-7` = Body weight |
+| SNOMED CT | Clinical concepts, diagnoses, procedures | `73211009` = Diabetes mellitus |
+| ICD-10 | Diagnoses for billing and reporting | `I10` = Essential hypertension |
+| RxNorm | Drug names and dose forms | `1049502` = Metformin 500mg |
+| UCUM | Units of measure | `kg` = kilogram, `mm[Hg]` = mmHg |
+
+---
+
+### 18.7 Working with FHIR in Node.js
+
+```typescript
+// Using the fhirclient or @medplum/core library
+
+import Medplum from '@medplum/core';
+
+const client = new MedplumClient({
+  baseUrl: 'https://fhir.server.example.org/fhir/R4/',
+  clientId:     process.env.FHIR_CLIENT_ID,
+  clientSecret: process.env.FHIR_CLIENT_SECRET,
+});
+
+// Read a patient
+const patient = await client.readResource('Patient', 'patient-001');
+console.log(patient.name?.[0]?.family); // "Smith"
+
+// Search for observations
+const observations = await client.search('Observation', {
+  patient: 'Patient/patient-001',
+  code:    '29463-7',               // LOINC: body weight
+  _sort:   '-date',                 // most recent first
+  _count:  '10',
+});
+console.log(observations.entry?.length, 'weight observations');
+
+// Create a new patient
+const newPatient = await client.createResource({
+  resourceType: 'Patient',
+  name: [{ family: 'Jones', given: ['Mary'] }],
+  birthDate: '1990-07-15',
+  gender: 'female',
+});
+console.log('Created patient:', newPatient.id);
+
+// Post a transaction Bundle
+const bundle = await client.executeBatch({
+  resourceType: 'Bundle',
+  type: 'transaction',
+  entry: [
+    {
+      request: { method: 'POST', url: 'Patient' },
+      resource: { resourceType: 'Patient', name: [{ family: 'Brown' }] }
+    }
+  ]
+});
+```
+
+---
+
+### 18.8 FHIR Interview Q&A
+
+**What is FHIR and why does it exist?**
+FHIR is a healthcare data standard by HL7 International that defines how health data — patients, observations, medications, encounters — is structured as typed Resources and exchanged via RESTful APIs using JSON or XML. It exists to solve healthcare interoperability: before FHIR, every system used proprietary formats (HL7 v2, C-CDA, custom JSON) that required expensive point-to-point integration. FHIR gives every system a common language.
+
+**What version is current and what does that mean for you?**
+FHIR R4 (2018) is the production standard mandated by the US 21st Century Cures Act and dominant in 31+ countries. R5 (2023) adds features but has limited adoption. Build to R4 for any production integration today.
+
+**What is a LOINC code and why does it matter?**
+LOINC is a standardized coding system for lab tests and observations. A LOINC code like `29463-7` (body weight) means the same thing in every system that uses it — regardless of how the local system labels the field. Without standard codes, two systems might both record "weight" but mean different units or measurement methods. LOINC makes data semantically interoperable.
+
+**What is a Bundle and when would you use it?**
+A Bundle is a container for multiple FHIR resources. A `transaction` Bundle submits all resources atomically — useful when creating a patient and their initial condition must either both succeed or both fail. A `searchset` Bundle is what a FHIR search returns — an envelope containing all matching resources and pagination links.
+
+---
+
+*Backend Technologies section — Based on official docs: NestJS docs, Docker docs, TypeORM docs, OpenTelemetry Node.js docs, Redis docs, SignalR ASP.NET Core docs, HL7 FHIR R4 specification.*
+
